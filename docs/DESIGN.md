@@ -33,16 +33,36 @@ Minecraft version from its first build the mod can use (the lesson of Particle M
 | Chisel Modern (`com.leclowndu93150.chisel`) | — | 1.3.4 | 1.4.1 | 1.3.3 | iron, diamond, hitech chisels | `CarvingHelper`, tags `chisel:carving/<group>` |
 | Chisel 3 (`io.github.chiselteam.chisel`) | 26.3.0.2 | 26.1.2.21 | 1.21.1.3 | — | iron, diamond, obsidian chisels, any item with the chisel ability | `ChiselAPI.getFamily`, a synced datapack registry |
 | Chipped (`earth.terrarium.chipped`) | — | — | 4.0.2 | 3.0.7 | its 7 workbenches; on 1.21.1 also its 6 hand tools | 1.21.1: one `chipped:workbench` type, any bench does any group; 1.20.1: 7 types, each bench its own |
+| Builder's Delight (`buildersdelight`) | — | — | yes | yes | `buildersdelight:iron_chisel` | data `data/<ns>/chisel/<group>.json` (`{"variants":[...]}`, 100+ groups) |
+| Architect's Chisel (`architectschisel`) | — | — | yes | yes | its chisel | built in code (`ChiselRecipeFactory`) |
+| Vanilla stonecutter (any mod's stonecutting recipes) | yes | yes | yes | yes | `minecraft:stonecutter` | stonecutting recipes: one way, input to each result, with its count |
 
 - Chisel Modern and Chisel 3 have Auto Chisels of their own; they are in so that one machine does every mod in a pack (the
   user: "we can add support for chisel modern just to make it all one machine"; Chisel 3 the same, found later).
-- Chisel Reborn, Chisel Modern and Chisel 3 all use the mod id `chisel` and can't be installed together: each is
+- Chisel Reborn, Chisel Modern and Chisel 3 all use the mod id `chisel`, and the loader refuses two mods of one id in a pack
+  ("duplicate mods"), so only one of them is ever installed: each is
   recognised by a class of its own package, never by the mod id or by the item id `chisel:chisel`.
 - Chipped has no 26.x release (an unreleased 26.1 branch exists): when one comes out it is added there.
-- Add-ons that only add variants to these mods' groups (Rechiseled: Chipped, Chisel Chipped Integration, Every Compat)
-  come for free.
+- **Coverage, the user: "I want this mod to have a VERY broad mod coverage. so maybe look at the top 5-10 (compatible)
+  chisel mods of each version, and support each of them"** (survey: `docs/research/coverage_survey.md`). Through the
+  readers above, these come for free:
+  - Rechiseled's recipes: Rechiseled: Create's blocks, Rechiseled: Chipped, Rechiseled: Builder's Delight,
+    AntiBlocksReChiseled, Rechiseled: Cobblemon;
+  - Chisel Reborn's groups: Factory Blocks (it adds its group "factory" to Chisel Reborn's in code);
+  - the stonecutter: Chiseleded OG, Masonry, BetterBlockZ, J.A.C.M, Lapidarist, Many Chiseled Blocks X, Chipped Express;
+  - Chisel Chipped Integration and Every Compat, which add to these mods' groups.
+- The top chisel-style mods per version, all covered:
+  - 26.3: Rechiseled, Chisel Reborn, Factory Blocks, AntiBlocksReChiseled, Masonry, Chisel 3, Chiseleded OG (about 7 exist);
+  - 26.1.2: the same plus BetterBlockZ and Chisel Modern;
+  - 1.21.1: Chipped, Rechiseled, Rechiseled: Create, Chisel Reborn, Factory Blocks, AntiBlocksReChiseled, Builder's
+    Delight, Masonry, Chisel 3, BetterBlockZ, Chisel Modern, J.A.C.M, Lapidarist, Architect's Chisel;
+  - 1.20.1: the same without Chisel 3, plus Many Chiseled Blocks X.
+- Left out: Chisels & Bits, LittleTiles (sculpting); Charming Chisels (12 fixed-pattern chisels, an MCreator mod, 11K);
+  Carpentry & Chisels (15K, its patterns may be block states of one block, which items can't carry).
+- Open (the user's call): the woodcutter workstations (Sawmill by MehVahdJukaar, Corail Woodcutter, Woodworks' Sawmill,
+  Nemo's Woodcutter). Nothing automates their recipe types today, so they would fit the same tool row.
 - Research, with every signature and Maven coordinate: `docs/research/rechiseled_chiselreborn.md`,
-  `chipped_chiselmodern.md`, `ae2_and_autocrafting.md` (local).
+  `chipped_chiselmodern.md`, `ae2_and_autocrafting.md`, `coverage_survey.md` (local).
 
 ## 3. The machine
 
@@ -142,3 +162,4 @@ style with the diagonal stripe (the user's signature).
 | 2026-11-27 | One choice per group, not one per machine: a machine fed several kinds of block chisels each into its own choice, which also covers storage systems that can't say what they want (Refined Storage 2). |
 | 2026-11-27 | Two output slots and partial conversion, because Rechiseled's slabs are worth half a block. Redstone: Ground Burst's three modes. |
 | 2026-11-27 | No tool wear at all (the user: "Remove the tool wear please"), not even for the chisels with durability. |
+| 2026-11-27 | Very broad coverage, at the user's word (§2): the top chisel-style mods per version. Two more readers (Builder's Delight, Architect's Chisel) and the vanilla stonecutter as a tool, which brings in every stonecutter-based chisel mod (Chiseleded OG, Masonry and more); Factory Blocks and the Rechiseled add-ons come through the readers already planned. |
