@@ -32,7 +32,7 @@ Minecraft version from its first build the mod can use (the lesson of Particle M
 | Chisel Reborn (`com.periut.chisel`) | 2.2.1 | 2.2.1 | 2.0.1 | 2.0.0 | `chisel:chisel` | `ChiselGroupLookup` (built in code, 1:1) |
 | Chisel Modern (`com.leclowndu93150.chisel`) | — | 1.3.4 | 1.4.1 | 1.3.3 | iron, diamond, hitech chisels | `CarvingHelper`, tags `chisel:carving/<group>` |
 | Chisel 3 (`io.github.chiselteam.chisel`) | 26.3.0.2 | 26.1.2.21 | 1.21.1.3 | — | iron, diamond, obsidian chisels, any item with the chisel ability | `ChiselAPI.getFamily`, a synced datapack registry |
-| Chipped (`earth.terrarium.chipped`) | — | — | 4.0.2 | 3.0.7 | its 7 workbenches; on 1.21.1 also its 6 hand tools | 1.21.1: one `chipped:workbench` type, any bench does any group; 1.20.1: 7 types, each bench its own |
+| Chipped (`earth.terrarium.chipped`) | — | — | 4.0.2 | 3.0.7 | its 7 workbenches; on 1.21.1 also its 6 hand tools | 1.21.1: one `chipped:workbench` type, any bench does any group; 1.20.1: 7 types, but here any Chipped bench does all of them, as on 1.21.1 |
 | Builder's Delight (`buildersdelight`) | — | — | yes | yes | `buildersdelight:iron_chisel` | data `data/<ns>/chisel/<group>.json` (`{"variants":[...]}`, 100+ groups) |
 | Architect's Chisel (`architectschisel`) | — | — | yes | yes | its chisel | built in code (`ChiselRecipeFactory`) |
 | Vanilla stonecutter (any mod's stonecutting recipes) | yes | yes | yes | yes | `minecraft:stonecutter` | stonecutting recipes: one way, input to each result, with its count |
@@ -71,7 +71,7 @@ Minecraft version from its first build the mod can use (the lesson of Particle M
 
 - One block, horizontal facing, the size of a block; a static block model in Minecraft's style (no GeckoLib: no
   dependency for a utility mod), the front lit while it works (an ACTIVE block state).
-- **Slots**: a row of **4 tool slots**; 1 input; 2 outputs (Rechiseled can turn a block into 2 slabs, so a full stack of 64
+- **Slots**: a row of **9 tool slots** (one inventory row wide; the most any pack needs: 1.20.1 with every covered mod); 1 input; 2 outputs (Rechiseled can turn a block into 2 slabs, so a full stack of 64
   can become 128). It converts as much of the input as the outputs have room for and leaves the rest.
 - **Speed**: one operation every 10 ticks converts the whole input stack; energy per item converted (§7). No upgrades.
 - **Energy**: an FE buffer, filled from any face whose energy switch is on.
@@ -167,3 +167,4 @@ style with the diagonal stripe (the user's signature).
 | 2026-11-27 | No tool wear at all (the user: "Remove the tool wear please"), not even for the chisels with durability. |
 | 2026-11-27 | Very broad coverage, at the user's word (§2): the top chisel-style mods per version. Two more readers (Builder's Delight, Architect's Chisel) and the vanilla stonecutter as a tool, which brings in every stonecutter-based chisel mod (Chiseleded OG, Masonry and more); Factory Blocks and the Rechiseled add-ons come through the readers already planned. |
 | 2026-11-27 | The woodcutter workstations are in (the user: "The woodcutter workstations can be supported too"). |
+| 2026-11-27 | The tool row is 9 slots, and any one Chipped bench covers all of Chipped on 1.20.1 too (the user: "We will do your recommendation"): a pack with every covered mod needs at most 9 tools (Rechiseled, one `chisel` mod, Chipped, Builder's Delight, Architect's Chisel, the stonecutter, three woodcutters). |
