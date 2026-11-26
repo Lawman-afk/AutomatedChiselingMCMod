@@ -1,0 +1,147 @@
+# Automated Chiseling — Design
+
+## 1. What it is
+
+One powered machine, the **Chiseling Machine**, that does what the chisel mods make you do by hand:
+- it takes a stack of blocks in, plus a chisel or chisel workbench from any of the chisel mods in a row of tool slots;
+- it turns the **whole stack at once** into the variant the player picked from a grid of block pictures, and puts it in its
+  output, where pipes, hoppers and auto-eject take it away;
+- the choice is saved in the machine, so it keeps working after the screen is closed;
+- an **AE2 pattern provider** beside it can ask it for any variant: each pattern says its own output, so one machine
+  serves every chiseling pattern in the provider.
+
+The user's brief (2026-11-27), condensed:
+> "an input outpout machine that has a slot for a chisel/bench, and then takes an input block and has a selectable screen
+> showing all the block options (as blocks not just as text) that will save the selection ... then the chiseled block is
+> put in the output slot, which can be piped out ... setup like the standard machine, config tab, energy bar, a good
+> example is the default for ground burst machines ... just make it fast, and do the whole imported stack at once
+> (therefore there is no need for the upgrades tab), also in the configs add the standard redstone control options ...
+> The significance in this mod will be its coverage".
+
+Every chisel mod is optional. With none installed the machine still loads, says so in its screen and does nothing.
+
+## 2. Versions and coverage
+
+Main is NeoForge 26.3 (Java 25); ports to NeoForge 26.1.2, NeoForge 1.21.1 (Java 21) and Forge 1.20.1 (Java 17), made as
+Particle Muter's and Culprit's are (`tools/backport/port.py` per branch, 1.20.1 from 1.21.1). Loader ranges are the whole
+Minecraft version from its first build the mod can use (the lesson of Particle Muter 1.0.0 and Culprit 0.1.0).
+
+| Chisel mod (package) | 26.3 | 26.1.2 | 1.21.1 | 1.20.1 | Tool items | Groups read from |
+|---|---|---|---|---|---|---|
+| Rechiseled (`com.supermartijn642.rechiseled`) | 1.2.6a | 1.2.6 | 1.2.6 | 1.2.6 | `rechiseled:chisel` | `ChiselingRecipeManager` (data, synced; worth: slabs 0.5) |
+| Chisel Reborn (`com.periut.chisel`) | 2.2.1 | 2.2.1 | 2.0.1 | 2.0.0 | `chisel:chisel` | `ChiselGroupLookup` (built in code, 1:1) |
+| Chisel Modern (`com.leclowndu93150.chisel`) | — | 1.3.4 | 1.4.1 | 1.3.3 | iron, diamond, hitech chisels | `CarvingHelper`, tags `chisel:carving/<group>` |
+| Chisel 3 (`io.github.chiselteam.chisel`) | 26.3.0.2 | 26.1.2.21 | 1.21.1.3 | — | iron, diamond, obsidian chisels, any item with the chisel ability | `ChiselAPI.getFamily`, a synced datapack registry |
+| Chipped (`earth.terrarium.chipped`) | — | — | 4.0.2 | 3.0.7 | its 7 workbenches; on 1.21.1 also its 6 hand tools | 1.21.1: one `chipped:workbench` type, any bench does any group; 1.20.1: 7 types, each bench its own |
+
+- Chisel Modern and Chisel 3 have Auto Chisels of their own; they are in so that one machine does every mod in a pack (the
+  user: "we can add support for chisel modern just to make it all one machine"; Chisel 3 the same, found later).
+- Chisel Reborn, Chisel Modern and Chisel 3 all use the mod id `chisel` and can't be installed together: each is
+  recognised by a class of its own package, never by the mod id or by the item id `chisel:chisel`.
+- Chipped has no 26.x release (an unreleased 26.1 branch exists): when one comes out it is added there.
+- Add-ons that only add variants to these mods' groups (Rechiseled: Chipped, Chisel Chipped Integration, Every Compat)
+  come for free.
+- Research, with every signature and Maven coordinate: `docs/research/rechiseled_chiselreborn.md`,
+  `chipped_chiselmodern.md`, `ae2_and_autocrafting.md` (local).
+
+## 3. The machine
+
+- One block, horizontal facing, the size of a block; a static block model in Minecraft's style (no GeckoLib: no
+  dependency for a utility mod), the front lit while it works (an ACTIVE block state).
+- **Slots**: a row of **4 tool slots**; 1 input; 2 outputs (Rechiseled can turn a block into 2 slabs, so a full stack of 64
+  can become 128). It converts as much of the input as the outputs have room for and leaves the rest.
+- **Speed**: one operation every 10 ticks converts the whole input stack; energy per item converted (§7). No upgrades.
+- **Energy**: an FE buffer, filled from any face whose energy switch is on.
+- **Tools**: a slot takes only an item some installed chisel mod counts as its tool or bench. Wear follows the mod:
+  - no durability (Rechiseled, Chisel Reborn, Chipped): never worn;
+  - durability (Chisel Modern, Chisel 3): 1 point per operation, as Chisel Modern's own Auto Chisel takes; the machine
+    stops at the last point instead of breaking the tool, and its status says so.
+  - Chisels that carry items in them (Rechiseled's held stack, Chisel Reborn's bundle contents) are never changed.
+- **Inputs it takes**: only blocks that are in a group some tool in the row covers, and that have a saved choice (pipes
+  and hoppers can't fill it with what it can't do). Stacks with extra components (renamed, enchanted) are refused, as
+  Rechiseled's own "chisel all" skips them.
+
+## 4. Choosing the variant (the picker)
+
+- The screen shows, right of the slots, a **grid of block pictures** (items drawn as in an inventory, 16 px, with their
+  names in the tooltip), scrolled, with a search box.
+- With a block in the input, the grid shows **its group**; with the input empty, a list of every group the tools cover
+  (each shown by its first block), to set choices before anything arrives.
+- Clicking a variant **saves it for that group**: the machine keeps one choice per group, so a machine fed andesite and
+  granite turns each into its own chosen block. Saved choices show with a frame; right-click clears one.
+- The groups come from the server when the screen opens (a payload): on 26.x Chipped's recipes aren't on the client, and
+  one path for every mod keeps the screen the same everywhere.
+- Group lists are cached on the server and rebuilt on datapack reload (Rechiseled's `onRecipesLoaded`; tags for Chisel
+  Modern; Chisel 3's registry); never computed per tick.
+
+## 5. The rest of the screen (Ground Burst's machine screen)
+
+Copied from Ground Burst's single-block machine (its `MachineScreen`, `MachineLayout` from `tools/assets/gui.py`,
+`SideConfigTab`), in this mod's own colours:
+- the **energy bar** with its FE tooltip, the **progress arrow**, the **status lamp** (working, no power, no tool, no
+  choice, output full, tool worn);
+- the **config tab**: per face (relative to the front) items None / Input / Output / Input & Output, energy on or off,
+  auto-eject;
+- the **redstone button**: Ignore redstone, Run with signal, Run without signal (Ground Burst's three);
+- no upgrades tab.
+
+## 6. AE2 pattern providers (`docs/research/ae2_and_autocrafting.md`)
+
+- The machine offers AE2's `ICraftingMachine` (an adapter in a compat package, loaded only with AE2; the block entity never
+  names an AE2 class). A pattern provider tries crafting machines before anything else and hands over the pattern with
+  its inputs.
+- `acceptsPlans()` is always true (if it were false the provider would push raw blocks in with no pattern). A job is
+  taken (`pushPattern` true) only if the machine is idle, has power, its tools cover the conversion, and the pattern is
+  one input item to one output item of the same group; otherwise false, and AE2 tries elsewhere or again next tick.
+- The job sits in its own buffer, apart from the input and output slots and the saved choices; the result goes back
+  through the provider face (`ejectionDirection`), exactly the pattern's output and amount, retried each tick until it
+  fits. The screen shows the job while it runs.
+- One push is one craft: "craft 640" of a 64 → 64 pattern is 10 pushes, each done at once. Extended AE and Advanced AE's
+  providers take the same path.
+- Players encode ordinary processing patterns in AE2's Pattern Encoding Terminal. The mod page advises one provider per
+  machine with nothing else beside it (a refused push may go to another neighbour of the provider).
+- Refined Storage 2's autocrafter has no such path (it hands over items only); the per-group choices cover a
+  one-machine-many-blocks setup there. Integrated Crafting has an override hook: a later add-on.
+
+## 7. Numbers (server config, `automatedchiseling-server.toml`)
+
+| Setting | Default |
+|---|---|
+| Energy buffer | 20,000 FE |
+| Energy input per tick | 1,000 FE |
+| Energy per item converted | 10 FE (640 FE a full stack) |
+| Ticks per operation | 10 (a full stack in half a second) |
+| Tool wear per operation (durability tools) | 1 |
+
+## 8. Crafting the machine
+
+From vanilla items only (no mod is required): a stonecutter at the centre, iron ingots, a piston, redstone and a
+comparator in a shaped recipe; tested in a GameTest and shown in JEI where JEI is installed.
+
+## 9. Testing
+
+- **GameTests** for every behaviour, run with each chisel mod (`-PwithRechiseled`, `-PwithChiselReborn`,
+  `-PwithChiselModern`, `-PwithChisel3`, `-PwithChipped`, `-PwithAE2`; the `chisel` mods one at a time): converts a full
+  stack; slabs that don't fit stay in the input; per-group choices; refuses inputs outside the tools' groups; wear and
+  the last-point stop; redstone modes; side config; auto-eject; AE2 jobs with two patterns of the same group on one
+  machine, the CPU's job completing; no work without power.
+- **The Lab** (`runLab`, devworld, out of the jar): a prepared world with machines set out for each mod, pipes, an AE2
+  network with a provider and patterns, and signs saying what to try; it photographs the screens for review.
+- Every version, the release jar in a real client of its loader before release.
+
+## 10. Art
+
+The block model, its textures and the GUI follow the art rules (vanilla numbers, ramps, previews to the user first):
+a stone-and-steel body with a chisel head behind a glass front, its lamp lit while it works. Logo in the clean utility
+style with the diagonal stripe (the user's signature).
+
+## Decision log
+
+| Date | Decision |
+|---|---|
+| 2026-11-27 | The mod, at the user's word (quoted in §1): a machine that automates the chisel mods that can't be automated. |
+| 2026-11-27 | Name **Automated Chiseling**, the user's pick ("Automated Chiseling is Great") from names checked on CurseForge (every category) and Modrinth; it says what the mod does, as "Auto Chisel" (taken) does. Mod id `automatedchiseling`, package `dev.automatedchiseling`. |
+| 2026-11-27 | Chisel Modern is covered despite its own Auto Chisel (the user: "just to make it all one machine"); Chisel 3, found in the API research, the same way. |
+| 2026-11-27 | One machine, not two, for AE2 (the user asked for a view): the pattern provider hands each pattern to the machine, so one machine serves every pattern; nothing changes for players without AE2. A row of tool slots so one machine covers every mod and bench (the user: "the row sounds good too"). |
+| 2026-11-27 | One choice per group, not one per machine: a machine fed several kinds of block chisels each into its own choice, which also covers storage systems that can't say what they want (Refined Storage 2). |
+| 2026-11-27 | Two output slots and partial conversion, because Rechiseled's slabs are worth half a block. Durability tools wear 1 per operation and stop at their last point. Redstone: Ground Burst's three modes. |
