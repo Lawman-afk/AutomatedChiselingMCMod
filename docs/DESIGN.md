@@ -52,11 +52,9 @@ Minecraft version from its first build the mod can use (the lesson of Particle M
   can become 128). It converts as much of the input as the outputs have room for and leaves the rest.
 - **Speed**: one operation every 10 ticks converts the whole input stack; energy per item converted (§7). No upgrades.
 - **Energy**: an FE buffer, filled from any face whose energy switch is on.
-- **Tools**: a slot takes only an item some installed chisel mod counts as its tool or bench. Wear follows the mod:
-  - no durability (Rechiseled, Chisel Reborn, Chipped): never worn;
-  - durability (Chisel Modern, Chisel 3): 1 point per operation, as Chisel Modern's own Auto Chisel takes; the machine
-    stops at the last point instead of breaking the tool, and its status says so.
-  - Chisels that carry items in them (Rechiseled's held stack, Chisel Reborn's bundle contents) are never changed.
+- **Tools**: a slot takes only an item some installed chisel mod counts as its tool or bench. Tools are **never worn**,
+  whatever the mod does by hand (the user: "Remove the tool wear please"). Chisels that carry items in them
+  (Rechiseled's held stack, Chisel Reborn's bundle contents) are never changed.
 - **Inputs it takes**: only blocks that are in a group some tool in the row covers, and that have a saved choice (pipes
   and hoppers can't fill it with what it can't do). Stacks with extra components (renamed, enchanted) are refused, as
   Rechiseled's own "chisel all" skips them.
@@ -79,7 +77,7 @@ Minecraft version from its first build the mod can use (the lesson of Particle M
 Copied from Ground Burst's single-block machine (its `MachineScreen`, `MachineLayout` from `tools/assets/gui.py`,
 `SideConfigTab`), in this mod's own colours:
 - the **energy bar** with its FE tooltip, the **progress arrow**, the **status lamp** (working, no power, no tool, no
-  choice, output full, tool worn);
+  choice, output full);
 - the **config tab**: per face (relative to the front) items None / Input / Output / Input & Output, energy on or off,
   auto-eject;
 - the **redstone button**: Ignore redstone, Run with signal, Run without signal (Ground Burst's three);
@@ -111,7 +109,6 @@ Copied from Ground Burst's single-block machine (its `MachineScreen`, `MachineLa
 | Energy input per tick | 1,000 FE |
 | Energy per item converted | 10 FE (640 FE a full stack) |
 | Ticks per operation | 10 (a full stack in half a second) |
-| Tool wear per operation (durability tools) | 1 |
 
 ## 8. Crafting the machine
 
@@ -122,8 +119,7 @@ comparator in a shaped recipe; tested in a GameTest and shown in JEI where JEI i
 
 - **GameTests** for every behaviour, run with each chisel mod (`-PwithRechiseled`, `-PwithChiselReborn`,
   `-PwithChiselModern`, `-PwithChisel3`, `-PwithChipped`, `-PwithAE2`; the `chisel` mods one at a time): converts a full
-  stack; slabs that don't fit stay in the input; per-group choices; refuses inputs outside the tools' groups; wear and
-  the last-point stop; redstone modes; side config; auto-eject; AE2 jobs with two patterns of the same group on one
+  stack; slabs that don't fit stay in the input; per-group choices; refuses inputs outside the tools' groups; tools never worn; redstone modes; side config; auto-eject; AE2 jobs with two patterns of the same group on one
   machine, the CPU's job completing; no work without power.
 - **The Lab** (`runLab`, devworld, out of the jar): a prepared world with machines set out for each mod, pipes, an AE2
   network with a provider and patterns, and signs saying what to try; it photographs the screens for review.
@@ -144,4 +140,5 @@ style with the diagonal stripe (the user's signature).
 | 2026-11-27 | Chisel Modern is covered despite its own Auto Chisel (the user: "just to make it all one machine"); Chisel 3, found in the API research, the same way. |
 | 2026-11-27 | One machine, not two, for AE2 (the user asked for a view): the pattern provider hands each pattern to the machine, so one machine serves every pattern; nothing changes for players without AE2. A row of tool slots so one machine covers every mod and bench (the user: "the row sounds good too"). |
 | 2026-11-27 | One choice per group, not one per machine: a machine fed several kinds of block chisels each into its own choice, which also covers storage systems that can't say what they want (Refined Storage 2). |
-| 2026-11-27 | Two output slots and partial conversion, because Rechiseled's slabs are worth half a block. Durability tools wear 1 per operation and stop at their last point. Redstone: Ground Burst's three modes. |
+| 2026-11-27 | Two output slots and partial conversion, because Rechiseled's slabs are worth half a block. Redstone: Ground Burst's three modes. |
+| 2026-11-27 | No tool wear at all (the user: "Remove the tool wear please"), not even for the chisels with durability. |
