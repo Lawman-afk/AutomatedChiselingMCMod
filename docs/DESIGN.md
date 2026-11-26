@@ -59,8 +59,11 @@ Minecraft version from its first build the mod can use (the lesson of Particle M
   - 1.20.1: the same without Chisel 3, plus Many Chiseled Blocks X.
 - Left out: Chisels & Bits, LittleTiles (sculpting); Charming Chisels (12 fixed-pattern chisels, an MCreator mod, 11K);
   Carpentry & Chisels (15K, its patterns may be block states of one block, which items can't carry).
-- Open (the user's call): the woodcutter workstations (Sawmill by MehVahdJukaar, Corail Woodcutter, Woodworks' Sawmill,
-  Nemo's Woodcutter). Nothing automates their recipe types today, so they would fit the same tool row.
+- **Woodcutter workstations are covered too** (the user: "The woodcutter workstations can be supported too"): Sawmill
+  (MehVahdJukaar, `sawmill:woodcutting`; 26.1.2, 1.21.1, 1.20.1), Corail Woodcutter (`corail_woodcutter:woodcutting`;
+  1.21.1, 1.20.1), Woodworks' Sawmill (`woodworks:sawing`; 1.21.1, 1.20.1), Nemo's Woodcutter
+  (`nemos_woodcutter:woodcutting`; 26.3, 26.1.2). Their blocks go in the tool row; their recipes read like the
+  stonecutter's (one way, with counts). Nothing automates these recipe types today.
 - Research, with every signature and Maven coordinate: `docs/research/rechiseled_chiselreborn.md`,
   `chipped_chiselmodern.md`, `ae2_and_autocrafting.md`, `coverage_survey.md` (local).
 
@@ -163,3 +166,4 @@ style with the diagonal stripe (the user's signature).
 | 2026-11-27 | Two output slots and partial conversion, because Rechiseled's slabs are worth half a block. Redstone: Ground Burst's three modes. |
 | 2026-11-27 | No tool wear at all (the user: "Remove the tool wear please"), not even for the chisels with durability. |
 | 2026-11-27 | Very broad coverage, at the user's word (§2): the top chisel-style mods per version. Two more readers (Builder's Delight, Architect's Chisel) and the vanilla stonecutter as a tool, which brings in every stonecutter-based chisel mod (Chiseleded OG, Masonry and more); Factory Blocks and the Rechiseled add-ons come through the readers already planned. |
+| 2026-11-27 | The woodcutter workstations are in (the user: "The woodcutter workstations can be supported too"). |
