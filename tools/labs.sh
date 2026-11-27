@@ -10,7 +10,7 @@
 #         Iris do not yet take the same Sodium) | irisstable (1.21.1's released Iris and Sodium pair) | dh |
 #         pack (the Lab's test pack)
 DIR="$1"; LOGS="$2"; PREFIX="$3"; shift 3
-export JAVA_HOME=/c/Users/lawso/curseforge/minecraft/Install/runtime/java-runtime-epsilon/windows-x64/java-runtime-epsilon
+export JAVA_HOME="${JAVA_HOME:-$HOME/curseforge/minecraft/Install/runtime/java-runtime-epsilon/windows-x64/java-runtime-epsilon}"
 cd "$DIR" || exit 1
 NAME=$(basename "$DIR")
 close_client() {
