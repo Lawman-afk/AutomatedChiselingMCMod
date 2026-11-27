@@ -29,7 +29,7 @@ public final class ACRegistry {
     public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, AutomatedChiseling.MODID);
 
     public static final DeferredBlock<ChiselingMachineBlock> MACHINE = BLOCKS.registerBlock("chiseling_machine", ChiselingMachineBlock::new,
-            p -> p.mapColor(MapColor.METAL).strength(3.5f, 6.0f).requiresCorrectToolForDrops().sound(SoundType.METAL));
+            p -> p.mapColor(MapColor.METAL).lightLevel(s -> s.getValue(ChiselingMachineBlock.ACTIVE) ? 7 : 0).strength(3.5f, 6.0f).requiresCorrectToolForDrops().sound(SoundType.METAL));
     public static final DeferredItem<BlockItem> MACHINE_ITEM = ITEMS.registerSimpleBlockItem(MACHINE);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ChiselingMachineBlockEntity>> MACHINE_ENTITY =
             BLOCK_ENTITIES.register("chiseling_machine", () -> new BlockEntityType<>(ChiselingMachineBlockEntity::new, MACHINE.get()));

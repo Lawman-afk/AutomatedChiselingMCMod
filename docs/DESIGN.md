@@ -151,7 +151,10 @@ comparator in a shaped recipe; tested in a GameTest and shown in JEI where JEI i
 ## 10. Art
 
 The block model, its textures and the GUI follow the art rules (vanilla numbers, ramps, previews to the user first):
-a stone-and-steel body with a chisel head behind a glass front, its lamp lit while it works. Logo in the clean utility
+a riveted dark-steel casing (the placeholder's look the user liked, made final: tools/art_block.py), a deep window on
+the front with a chisel head on a piston over a stone block, vents on the sides, a grated intake on top. Working, the
+window lights blue-white and the head strikes the stone (an animated texture: raised, falling, strike with sparks and a
+flash, the sparks flying out, lifting; 12 ticks a loop), and the block gives light 7, about half a furnace's. Logo in the clean utility
 style with the diagonal stripe (the user's signature).
 
 ## Decision log
@@ -179,4 +182,4 @@ style with the diagonal stripe (the user's signature).
 | 2026-11-27 | The switch: the white power sign with vanilla's text shadow, grey when off (the user's pick from the second batch, then "the vertical dash ... a little too long", "a slightly less strong white", "move the icon 1 pixel up": a 6 px bar, vanilla's button-text white #E0E0E0, a pixel higher); the chosen tile without its inner shadow. |
 | 2026-11-27 | On 26.3 (the user: "Please continue with the mod now"): Chisel Reborn (65 groups, from its code; members kept to blocks) and Chisel 3 (359 families from its API and datapack registry; any item with its chisel ability is a tool; it needs its CTM Lib to run) support; the woodcutters as RecipeTypeSource entries (Nemo's on 26.3: a woodcutter block per wood, recipes with an input count, so a conversion takes whole lots: 16 oak logs make 64 planks); AE2: the machine is an ICraftingMachine through a compat adapter kept on the block entity as an Object, acceptsPlans always true, a job refused by pushPattern returning false; checked by a GameTest that pushes two patterns of one block (stone into bricks, stone into slabs) to one machine. Sawmill, Corail Woodcutter and Woodworks are entries too, checked on the versions they exist on. |
 | 2026-11-27 | The Lab's AE2 corner (Ae2Lab, devworld): a creative energy cell, a controller with a 1k crafting CPU on it, a cable with a crafting terminal and a storage bus onto a chest of stone, a pattern provider with two processing patterns, a Chiseling Machine against it with no choices of its own. The Lab asks the network for 64 stone bricks (AE2's planner works only for a requester with a node on the network: the controller's) and checks they come back into storage: they do. The server config: energy buffer, input, energy per block (0: no power needed, for packs without power), ticks per operation; the screen's arrow follows the server's ticks through the menu. |
-
+| 2026-11-27 | The block: the user turned down three workstation-like concepts ("they all look like workstations/tables rather than a machine") for the earlier steel placeholder's look; of four machines grown from it, direction D (steel, a window and a piston chisel), with a working animation; the chisel's collar drawn no wider than its rod (the user: "those side pixels removed"), and no grey chips in the frame after the strike (they "look weird"): sparks only. Light 7 while it works, so the lit window reads at night. |

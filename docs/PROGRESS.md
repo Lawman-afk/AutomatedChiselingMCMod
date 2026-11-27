@@ -9,7 +9,7 @@
 | 5 | The screen, in Minecraft's own style (picker for the input's groups, search, on/off switch, config tab with redstone) | done after the user's first look; waiting for their next look |
 | 6 | AE2 pattern providers (ICraftingMachine) | done on 26.3: a GameTest, and a working ME network in the Lab that makes 64 stone bricks through the machine |
 | 6b | Server config (energy, speed; 0 energy for packs without power) | done |
-| 7 | Art: the block model and textures, the GUI, previews to the user | |
+| 7 | Art: the block model and textures, the GUI, previews to the user | GUI done; the block done (direction D, animated), seen in the Lab by day, night and with Complementary; the logo still to do |
 | 8 | GameTests and the Lab, every version | 26.3: 16 GameTests plain, +1 each with Chisel Reborn, Chisel 3, Nemo's, AE2; the Lab (chisel_lab, `labs.sh ... full`: Rechiseled, AE2, Nemo's) 7 of 7; the ports later |
 | 9 | Ports: 26.1.2, 1.21.1, Forge 1.20.1 | |
 | 10 | The user's test instances (AutomatedChiseling26.3, 26.1.2, 1.21.1, 1.20.1) | made by the user; keys set |

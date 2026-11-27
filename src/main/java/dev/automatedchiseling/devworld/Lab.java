@@ -282,6 +282,12 @@ public final class Lab {
         Vec3 front = new Vec3(2.5, y + 2.6, 1.5);
         List<View> list = new ArrayList<>(List.of(
                 new View("machines", front, 0f, 30f, mc -> {}),
+                // the line's machine at work, close, by day and by night (the block's art)
+                new View("block_day", new Vec3(line.getX() + 1.4, y + 1.5, line.getZ() - 1.3), 35f, 20f, mc -> {}),
+                new View("block_night", new Vec3(line.getX() + 1.4, y + 1.5, line.getZ() - 1.3), 35f, 20f, mc -> {
+                    MinecraftServer s = mc.getSingleplayerServer();
+                    s.execute(() -> s.getCommands().performPrefixedCommand(s.createCommandSourceStack().withSuppressedOutput(), "time set midnight"));
+                }),
                 new View("screen_line", new Vec3(line.getX() + 0.5, y + 1.62, line.getZ() - 2.5), 0f, 25f, mc -> open(mc, line, null)),
                 new View("screen_ahead", new Vec3(ahead.getX() + 0.5, y + 1.62, ahead.getZ() - 2.5), 0f, 25f, mc -> open(mc, ahead, null)),
                 new View("screen_granite", new Vec3(ahead.getX() + 0.5, y + 1.62, ahead.getZ() - 2.5), 0f, 25f,
