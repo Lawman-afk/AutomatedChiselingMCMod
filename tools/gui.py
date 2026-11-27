@@ -172,6 +172,20 @@ def grid(rows) -> set:
     return {(x, y) for y, r in enumerate(rows) for x, c in enumerate(r) if c == "#"}
 
 
+def power_sign() -> set:
+    """The switch's power sign, in 16 x 16: a ring 2 px thick round (8, 8.5), broken 40 degrees each side of the top, and a
+    2 px bar down through the gap."""
+    shape = set()
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x + 0.5 - 8.0, y + 0.5 - 8.5
+            if 4.4 <= math.hypot(dx, dy) <= 6.4 and abs(math.degrees(math.atan2(dx, -dy))) > 40:
+                shape.add((x, y))
+            if x in (7, 8) and 1 <= y <= 8:
+                shape.add((x, y))
+    return shape
+
+
 def power() -> set:
     """The power sign, 14 x 14 (16 x 16 with its outline): a ring 2 px thick, broken at the top with a pixel's space each
     side of a 2 px bar down through the gap. Chunky strokes, as icons this small need."""
@@ -308,9 +322,15 @@ def window() -> None:
     for yy in range(eh - 2):
         for xx, c in enumerate(across):
             t.px(fx + xx, fy + yy, hexc(c))
-    shape = power()
-    outlined(t, POWER_ICON[0] + 1, POWER_ICON[1] + 1, shape, hexc("#62dc5a"), hexc("#3cae38"), hexc("#1a5a18"), power_gap())
-    outlined(t, POWER_ICON[0] + 19, POWER_ICON[1] + 1, shape, hexc("#ee5a48"), hexc("#c23a2c"), hexc("#5e1410"), power_gap())
+    # The switch: the power sign in white when on, grey when off, with the shadow vanilla puts under button text (the user's
+    # pick: tools/icon_options.py's second batch, option 1).
+    sign = power_sign()
+    for k, colour in enumerate(("#ffffff", "#a0a0a0")):
+        x0 = POWER_ICON[0] + k * 18
+        for x, y in sign:
+            t.px(x0 + x + 1, POWER_ICON[1] + y + 1, hexc("#3f3f3f"))
+        for x, y in sign:
+            t.px(x0 + x, POWER_ICON[1] + y, hexc(colour))
     for ax, ay in arrow_mask(ARROW[2], ARROW[3]):
         t.px(ARROW_FILL[0] + ax, ARROW_FILL[1] + ay, WHITE)
     # The grid's tiles, the inventory's size: a raised grey square, lighter under the mouse, the chosen one pressed in with a
