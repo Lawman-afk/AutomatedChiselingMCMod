@@ -13,4 +13,4 @@
 | 8 | GameTests and the Lab, every version | done on all four; 26.3: 16 GameTests plain, +1 each with Chisel Reborn, Chisel 3, Nemo's, AE2; the Lab (chisel_lab, `labs.sh ... full`: Rechiseled, AE2, Nemo's) 7 of 7; the ports later |
 | 9 | Ports: 26.1.2, 1.21.1, Forge 1.20.1 | done (2026-11-27): GameTests with every mod each version has, the Lab (plain, shaders, DH, full), each in its instance with the full Lab world; 1.20.1's release jar checked in a real Forge client |
 | 10 | The user's test instances (AutomatedChiseling26.3, 26.1.2, 1.21.1, 1.20.1) | made by the user; keys set |
-| 11 | Mod page, logo, release jars | |
+| 11 | Mod page, logo, release jars | done (2026-11-27): README, changelog, docs/CURSEFORGE.md, pictures from a normally generated world (devworld/Showcase), 0.1.0 jars for all four in each build/release and together in build/upload; waiting for the user's upload (and their word on the GitHub repository the page's pictures load from) |
