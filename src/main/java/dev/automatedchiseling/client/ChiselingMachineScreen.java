@@ -195,7 +195,7 @@ public class ChiselingMachineScreen extends AbstractContainerScreen<ChiselingMac
         // The on/off switch: a button with the power sign, green on, red off.
         boolean overPower = in(mouseX - x, mouseY - y, POWER_X, POWER_Y, 18, 18);
         g.blitSprite(RenderPipelines.GUI_TEXTURED, overPower ? BUTTON_OVER : BUTTON, x + POWER_X, y + POWER_Y, 18, 18);
-        g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + POWER_X + 1, y + POWER_Y + 1, POWER_U + (this.menu.enabled() ? 0 : 18), POWER_V,
+        g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + POWER_X + 1, y + POWER_Y, POWER_U + (this.menu.enabled() ? 0 : 18), POWER_V,
                 POWER_S, POWER_S, 256, 256);
         // The tool slots' chisel, only in the empty ones.
         for (int i = 0; i < ChiselingMachineBlockEntity.TOOL_SLOTS; i++) {
