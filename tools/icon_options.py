@@ -404,3 +404,58 @@ if __name__ == "__main__":
     sheet(POWER, (40, 20), power_tile, OUT / "power_options.png", cols=4, title="On/off switch: on (left), off (right)")
     sheet(WRENCH, (28, 28), wrench_tile, OUT / "wrench_options.png", cols=4, title="Config tab icon")
     print("wrote", OUT)
+
+
+# --- the second batch: the power sign in white (on) and grey (off), as the user asked ("try the next batch with the white
+# and gray options") ---------------------------------------------------------------------------------------------------
+def sign(r0=4.4, r1=6.4, gap=40, bar_w=2, cx=8.0, cy=8.5, top=1, bottom=8, size=16):
+    s = ring(cx, cy, r0, r1, gap, size)
+    x0 = int(cx) - bar_w // 2
+    s |= bar(x0, x0 + bar_w - 1, top, bottom)
+    return s
+
+
+def gap_round(s, cx=8.0, bar_w=2, top=0, bottom=7):
+    """The pixels between the bar and the ring, kept clear of outlines and shadows."""
+    x0 = int(cx) - bar_w // 2
+    return frozenset(p for p in bar(x0 - 2, x0 + bar_w + 1, top, bottom) if p not in s)
+
+
+def white(shape, on, *, shadow=None, line=None, off="#a0a0a0", bevel=None, hollow_off=False, keep=frozenset()):
+    def f(is_on):
+        t = canvas()
+        if not is_on and hollow_off:
+            outline(t, shape, hx(off), keep_clear=keep)
+            return t.img
+        fill = hx("#ffffff") if is_on else hx(off)
+        if shadow:
+            paint(t, {p for p in shape}, hx(shadow), 1, 1)
+        paint(t, shape, fill)
+        if bevel and is_on:
+            paint(t, {p for p in shape if (p[0] + 1, p[1]) not in shape or (p[0], p[1] + 1) not in shape}, hx(bevel))
+        if line:
+            outline(t, shape, hx(line), keep_clear=keep)
+        return t.img
+    return f
+
+
+S = sign()
+S_GAP = gap_round(S)
+WHITE_POWER = [
+    ("White, vanilla text shadow", white(S, True, shadow="#3f3f3f")),
+    ("White, no shadow", white(S, True)),
+    ("White, dark outline", white(S, True, line="#2a2a2a", keep=S_GAP)),
+    ("White, grey bevel + outline", white(S, True, line="#2a2a2a", bevel="#c8c8c8", keep=S_GAP)),
+    ("Thin ring, bold bar, shadow", white(sign(5.3, 6.3, 42), True, shadow="#3f3f3f")),
+    ("All 1 px, shadow", white(sign(5.4, 6.4, 42, bar_w=1), True, shadow="#3f3f3f")),
+    ("Bold ring, shadow", white(sign(3.9, 6.6, 44, top=0), True, shadow="#3f3f3f")),
+    ("Small sign, shadow", white(sign(3.2, 4.8, 40, cx=8, cy=8.5, top=3, bottom=8), True, shadow="#3f3f3f")),
+    ("Wide gap, shadow", white(sign(4.4, 6.4, 55), True, shadow="#3f3f3f")),
+    ("Narrow gap, shadow", white(sign(4.4, 6.4, 30), True, shadow="#3f3f3f")),
+    ("Off dark grey", white(S, True, shadow="#3f3f3f", off="#555555")),
+    ("Off hollow outline", white(S, True, shadow="#3f3f3f", off="#a0a0a0", hollow_off=True, keep=S_GAP)),
+]
+
+if __name__ == "__main__":
+    sheet(WHITE_POWER, (40, 20), power_tile, OUT / "power_options_2.png", cols=4, title="On/off switch, white and grey: on (left), off (right)")
+    print("wrote the second batch")

@@ -22,7 +22,7 @@ import net.minecraft.sounds.SoundEvents;
 
 /**
  * The config tab on the right edge of the screen (the tech mods' way), in Minecraft's container style: collapsed a small
- * tab with a wrench; open, the item and energy channels on the left, the machine's six faces unfolded on the right,
+ * tab with a gear; open, the item and energy channels on the left, the machine's six faces unfolded on the right,
  * auto-eject, and the redstone modes. Items cycle None, Input, Output, Input & Output (right-click goes back); energy
  * toggles; auto-eject pushes the outputs out of every Output face.
  */
@@ -30,7 +30,7 @@ final class SideConfigTab {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AutomatedChiseling.MODID, "textures/gui/side_config.png");
     // Sprites (mirrored from tools/gui.py's side_config()).
     private static final int TAB_W = 24, TAB_H = 26, PANEL_V = 32, PANEL_W = 118, PANEL_H = 150;
-    private static final int WRENCH_U = 130, WRENCH_V = 0, BOLT_U = 150, BOLT_V = 0;
+    private static final int GEAR_U = 130, GEAR_V = 0, BOLT_U = 150, BOLT_V = 0;
     /** The check mark, in the window's texture: drawn over vanilla's empty checkbox. */
     private static final int TICK_U = 200, TICK_V = 112;
     // Vanilla's checkbox; the faces are the machine's own block textures.
@@ -79,15 +79,15 @@ final class SideConfigTab {
         int x = a.getX(), y = a.getY();
         if (!open) {
             g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0, 0, TAB_W, TAB_H, 256, 256);
-            g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + 4, y + 5, WRENCH_U, WRENCH_V, 16, 16, 256, 256);
+            g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + 4, y + 5, GEAR_U, GEAR_V, 16, 16, 256, 256);
             if (a.contains(mouseX, mouseY)) {
                 g.setTooltipForNextFrame(Component.translatable(KEY + "tab"), mouseX, mouseY);
             }
             return;
         }
         g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0, PANEL_V, PANEL_W, PANEL_H, 256, 256);
-        // The wrench where it is on the closed tab (it stays put as the tab opens), the title clear of it.
-        g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + 4, y + 5, WRENCH_U, WRENCH_V, 16, 16, 256, 256);
+        // The gear where it is on the closed tab (it stays put as the tab opens), the title clear of it.
+        g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + 4, y + 5, GEAR_U, GEAR_V, 16, 16, 256, 256);
         g.text(font, Component.translatable(KEY + "title"), x + 24, y + 9, TEXT, false);
         for (Channel c : Channel.values()) {
             channelButton(g, font, x + CHANNEL_X, y + CHANNEL_Y + c.ordinal() * CHANNEL_STEP, c == selected, c);

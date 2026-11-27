@@ -3,7 +3,7 @@
 (its container colours, its #555555 empty-slot silhouettes, outlined item-style icons):
 
     textures/gui/chiseler.png     the window (176 x 222 at 0,0) and its sprites (x >= 180)
-    textures/gui/side_config.png  the config tab, collapsed and open, and its wrench and bolt icons
+    textures/gui/side_config.png  the config tab, collapsed and open, and its gear and bolt icons
 
 Every position here is mirrored in the Java screen (ChiselingMachineScreen, SideConfigTab): change both together.
 
@@ -205,6 +205,19 @@ def outlined(t: Tex, x0, y0, shape, fill, edge, outline, keep_clear=frozenset())
                 t.px(x0 + n[0], y0 + n[1], outline)
 
 
+def gear() -> set:
+    """A cog, 16 x 16: eight teeth round a ring, a hole in the middle."""
+    shape = set()
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x + 0.5 - 8, y + 0.5 - 8
+            d = math.hypot(dx, dy)
+            tooth = math.cos(math.atan2(dy, dx) * 8) > 0.35 and d <= 7.0
+            if 2.2 <= d <= 5.0 or tooth and d > 2.2:
+                shape.add((x, y))
+    return shape
+
+
 def wrench() -> set:
     """An open-end wrench, 16 x 16 (room left for its outline): a round head at the top right, its jaw open to the corner
     along the 45 degree line the 3 px handle runs on to the bottom left."""
@@ -323,7 +336,7 @@ def window() -> None:
 # --- the config tab (side_config.png) ----------------------------------------------------------------------------------
 TAB = (0, 0, 24, 26)
 PANEL_AT = (0, 32, 118, 150)
-WRENCH_ICON = (130, 0)              # 16 x 16
+GEAR_ICON = (130, 0)                # 16 x 16
 BOLT_ICON = (150, 0)                # 10 x 10
 
 
@@ -337,20 +350,17 @@ def side_config() -> None:
     t.rect(px, py + 2, 3, ph - 4, PANEL)
     t.hline(px + 6, py + 104, pw - 12, SHADE)
     t.hline(px + 6, py + 105, pw - 12, WHITE)
-    w = wrench()
-    x0, y0 = WRENCH_ICON
-    for x, y in w:                                             # lit from the top left: light, mid, dark bands
-        light = (x - 1, y) not in w or (x, y - 1) not in w
-        dark = (x + 1, y) not in w or (x, y + 1) not in w
-        if x <= 8 and 15 <= x + y <= 17 and math.hypot(x + 0.5 - 10.6, y + 0.5 - 5.4) > 4.1:
-            c = (STEEL[2], STEEL[1], STEEL[0])[x + y - 15]        # the handle: three clean diagonal bands
-        else:
-            c = STEEL[2] if light and not dark else STEEL[0] if dark and not light else STEEL[1]
-        t.px(x0 + x, y0 + y, c)
-    for x, y in w:
-        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1)):
+    # The tab's icon: a gear (the user's pick from tools/icon_options.py, "Gear option is good").
+    g = gear()
+    x0, y0 = GEAR_ICON
+    for x, y in g:
+        light = (x - 1, y) not in g or (x, y - 1) not in g
+        dark = (x + 1, y) not in g or (x, y + 1) not in g
+        t.px(x0 + x, y0 + y, STEEL[2] if light and not dark else STEEL[0] if dark and not light else STEEL[1])
+    for x, y in g:
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             n = (x + dx, y + dy)
-            if n not in w and n not in WRENCH_JAW and 0 <= n[0] < 16 and 0 <= n[1] < 16 and t.p[x0 + n[0], y0 + n[1]][3] == 0:
+            if n not in g and 0 <= n[0] < 16 and 0 <= n[1] < 16 and t.p[x0 + n[0], y0 + n[1]][3] == 0:
                 t.px(x0 + n[0], y0 + n[1], hexc("#3c3f44"))
     b = bolt()
     shaded(t, BOLT_ICON[0], BOLT_ICON[1], b, GOLD, hexc("#6a3a00"), corners=False)
