@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "active=false,facing=north": {
+      "model": "automatedchiseling:block/chiseling_machine"
+    },
+    "active=true,facing=north": {
+      "model": "automatedchiseling:block/chiseling_machine_active"
+    },
+    "active=false,facing=east": {
+      "model": "automatedchiseling:block/chiseling_machine",
+      "y": 90
+    },
+    "active=true,facing=east": {
+      "model": "automatedchiseling:block/chiseling_machine_active",
+      "y": 90
+    },
+    "active=false,facing=south": {
+      "model": "automatedchiseling:block/chiseling_machine",
+      "y": 180
+    },
+    "active=true,facing=south": {
+      "model": "automatedchiseling:block/chiseling_machine_active",
+      "y": 180
+    },
+    "active=false,facing=west": {
+      "model": "automatedchiseling:block/chiseling_machine",
+      "y": 270
+    },
+    "active=true,facing=west": {
+      "model": "automatedchiseling:block/chiseling_machine_active",
+      "y": 270
+    }
+  }
+}

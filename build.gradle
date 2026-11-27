@@ -38,7 +38,7 @@ tasks.named('jar', Jar) {
     from('LICENSE') {
         rename { licenceName }
     }
-    exclude('dev/automatedchiseling/devworld/**', 'dev/automatedchiseling/gametest/**')
+    exclude('dev/automatedchiseling/devworld/**', 'dev/automatedchiseling/gametest/**', 'data/automatedchiseling/structure/gametest/**')
 }
 
 // Mojang ships Java 25 to players in 26.3, so the mod targets Java 25.

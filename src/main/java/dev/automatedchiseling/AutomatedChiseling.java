@@ -4,9 +4,15 @@ import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
 
+import dev.automatedchiseling.network.ACNetwork;
+import dev.automatedchiseling.registry.ACRegistry;
+import dev.automatedchiseling.variant.RecipeTypeSource;
+import dev.automatedchiseling.variant.Variants;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
 
 /**
  * Automated Chiseling: one powered machine that chisels whole stacks for the chisel mods that can't be automated
@@ -18,5 +24,10 @@ public class AutomatedChiseling {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public AutomatedChiseling(IEventBus modBus, ModContainer container) {
+        ACRegistry.register(modBus);
+        ACNetwork.register(modBus);
+        Variants.register(RecipeTypeSource.stonecutter());
+        // The groups are built once the server's data is loaded (and again on each reload: ACNetwork).
+        NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) -> Variants.rebuild(event.getServer()));
     }
 }
