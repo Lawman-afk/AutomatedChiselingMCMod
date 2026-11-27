@@ -29,7 +29,7 @@ import net.minecraft.sounds.SoundEvents;
 final class SideConfigTab {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AutomatedChiseling.MODID, "textures/gui/side_config.png");
     // Sprites (mirrored from tools/gui.py's side_config()).
-    private static final int TAB_W = 24, TAB_H = 26, PANEL_V = 32, PANEL_W = 124, PANEL_H = 150;
+    private static final int TAB_W = 24, TAB_H = 26, PANEL_V = 32, PANEL_W = 118, PANEL_H = 150;
     private static final int WRENCH_U = 130, WRENCH_V = 0, BOLT_U = 150, BOLT_V = 0;
     /** The check mark, in the window's texture: drawn over vanilla's empty checkbox. */
     private static final int TICK_U = 200, TICK_V = 112;
@@ -43,8 +43,8 @@ final class SideConfigTab {
     private static final net.minecraft.world.item.Item[] RS_ICONS = {net.minecraft.world.item.Items.GUNPOWDER,
             net.minecraft.world.item.Items.REDSTONE, net.minecraft.world.item.Items.REDSTONE_TORCH};
     // Where things are on the open panel.
-    private static final int CHANNEL_X = 6, CHANNEL_Y = 22, CHANNEL_W = 50, CHANNEL_H = 12, CHANNEL_STEP = 14;
-    private static final int GRID_X = 61, GRID_Y = 22, CELL = 20, EJECT_Y = 88, RS_LABEL_Y = 110, RS_Y = 122, RS_STEP = 22;
+    private static final int CHANNEL_X = 6, CHANNEL_Y = 22, CHANNEL_W = 44, CHANNEL_H = 12, CHANNEL_STEP = 14;
+    private static final int GRID_X = 55, GRID_Y = 22, CELL = 20, EJECT_Y = 88, RS_LABEL_Y = 110, RS_Y = 122, RS_STEP = 22;
     private static final int TEXT = 0xFF404040, TEXT_DIM = 0xFF707070;
     private static final String KEY = AutomatedChiseling.MODID + ".sides.";
 
@@ -86,8 +86,9 @@ final class SideConfigTab {
             return;
         }
         g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0, PANEL_V, PANEL_W, PANEL_H, 256, 256);
-        g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + 3, y + 3, WRENCH_U, WRENCH_V, 16, 16, 256, 256);
-        g.text(font, Component.translatable(KEY + "title"), x + 20, y + 7, TEXT, false);
+        // The wrench where it is on the closed tab (it stays put as the tab opens), the title clear of it.
+        g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + 4, y + 5, WRENCH_U, WRENCH_V, 16, 16, 256, 256);
+        g.text(font, Component.translatable(KEY + "title"), x + 24, y + 9, TEXT, false);
         for (Channel c : Channel.values()) {
             channelButton(g, font, x + CHANNEL_X, y + CHANNEL_Y + c.ordinal() * CHANNEL_STEP, c == selected, c);
         }
@@ -155,14 +156,14 @@ final class SideConfigTab {
         if (channel == Channel.ITEMS) {
             // A chest, at half size.
             g.pose().pushMatrix();
-            g.pose().translate(x + 2, y + 2);
-            g.pose().scale(0.5f, 0.5f);
+            g.pose().translate(x + 1, y + 1);
+            g.pose().scale(0.625f, 0.625f);
             g.fakeItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CHEST), 0, 0);
             g.pose().popMatrix();
         } else {
             g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + 1, y + 1, BOLT_U, BOLT_V, 10, 10, 256, 256);
         }
-        small(g, font, Component.translatable(KEY + (channel == Channel.ITEMS ? "items" : "energy")), x + 12, y + 3, on ? TEXT_DIM : 0xFFFFFFFF);
+        small(g, font, Component.translatable(KEY + (channel == Channel.ITEMS ? "items" : "energy")), x + 13, y + 3, on ? TEXT_DIM : 0xFFFFFFFF);
     }
 
     /** A slot's frame round a face: dark top and left, white bottom and right. */

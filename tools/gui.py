@@ -38,7 +38,7 @@ SLOT_DARK = hexc("#373737")
 W, H = 176, 222
 # The window's layout (mirrored in ChiselingMachineScreen and ChiselingMachineMenu).
 ENERGY_BAR = (8, 18, 12, 92)        # frame; its bottom lines up with the grid's
-LAMP = (11, 6, 6, 6)                # over the energy bar's middle; the title at 26, as the slots and the grid
+LAMP = (11, 7, 6, 6)                # over the energy bar's middle; the title at 26, as the slots and the grid
 INPUT = (26, 18)
 ARROW = (46, 19, 22, 15)
 OUTPUTS = [(72, 18), (90, 18)]
@@ -153,7 +153,7 @@ def coverage(w, h, test, ss=4, keep=0.5):
     return on
 
 
-def shaded(t: Tex, x0, y0, pixels, ramp, outline=None, corners=True):
+def shaded(t: Tex, x0, y0, pixels, ramp, outline=None, corners=True, keep_clear=frozenset()):
     """Fill a shape lit from the top left (ramp: dark, mid, light, shine), with a 1 px outline round it if given."""
     for x, y in pixels:
         up_left = ((x - 1, y) not in pixels) + ((x, y - 1) not in pixels)
@@ -164,23 +164,22 @@ def shaded(t: Tex, x0, y0, pixels, ramp, outline=None, corners=True):
         for x, y in pixels:
             for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)) + (((1, 1), (-1, -1), (1, -1), (-1, 1)) if corners else ()):
                 n = (x + dx, y + dy)
-                if n not in pixels and t.p[x0 + n[0], y0 + n[1]][3] == 0:
+                if n not in pixels and n not in keep_clear and t.p[x0 + n[0], y0 + n[1]][3] == 0:
                     t.px(x0 + n[0], y0 + n[1], outline)
 
 
 POWER_ROWS = [
-    ".....##.....",
-    "..#..##..#..",
-    ".##..##..##.",
-    "##...##...##",
-    "##...##...##",
-    "##........##",
-    "##........##",
-    "##........##",
-    ".##......##.",
-    ".###....###.",
-    "..########..",
-    "....####....",
+    ".....#.....",
+    "..#..#..#..",
+    ".#...#...#.",
+    ".#...#...#.",
+    "#....#....#",
+    "#.........#",
+    "#.........#",
+    ".#.......#.",
+    ".#.......#.",
+    "..##...##..",
+    "....###....",
 ]
 
 
@@ -195,13 +194,16 @@ def power(on: bool) -> tuple[set, set]:
 
 
 def wrench() -> set:
-    """An open-ended wrench, 16 x 16: its head at the top right, the jaw open to the corner; its handle to the bottom left."""
-    def shape(x, y):
-        handle = seg_dist(x, y, 2.6, 13.4, 9.4, 6.6) <= 1.55
-        head = math.hypot(x - 11.6, y - 4.4) <= 3.9
-        jaw = seg_dist(x, y, 12.2, 3.8, 16.5, -0.5) <= 1.45 or math.hypot(x - 12.0, y - 4.0) <= 1.6
-        return (handle or head) and not jaw
-    return coverage(16, 16, shape)
+    """An open-end wrench on a true 45 degree axis, 16 x 16: a 2 px handle from the bottom left, the head at the top right
+    with its jaw open along the handle's line (as a real open-end wrench's is)."""
+    # (a pixel down from the top, so its outline fits above it)
+    head = {(x, y + 1) for y, (a, b) in enumerate(((10, 13), (9, 14), (8, 15), (8, 15), (8, 15), (8, 15), (9, 14), (10, 13))) for x in range(a, b + 1)}
+    handle = {(x, 17 - x - d) for x in range(2, 10) for d in (0, 1)}
+    return (head - WRENCH_JAW) | handle
+
+
+# The jaw's opening: left clear of the outline, so it reads as a gap.
+WRENCH_JAW = frozenset((x, y) for y in range(0, 9) for x in range(12, 16) if x + y in (15, 16, 17))
 
 
 BOLT_ROWS = [
@@ -278,7 +280,8 @@ def window() -> None:
             t.px(fx + xx, fy + yy, hexc(c))
     for k, ramp in enumerate((GREEN, RED)):
         shape, _ = power(k == 0)
-        shaded(t, POWER_ICON[0] + k * 14, POWER_ICON[1], shape, ramp)
+        for x, y in shape:
+            t.px(POWER_ICON[0] + k * 14 + x, POWER_ICON[1] + y, ramp[2])
     for ax, ay in arrow_mask(ARROW[2], ARROW[3]):
         t.px(ARROW_FILL[0] + ax, ARROW_FILL[1] + ay, WHITE)
     # The grid's tiles, the inventory's size: a raised grey square, lighter under the mouse, the chosen one pressed in with a
@@ -303,7 +306,7 @@ def window() -> None:
 
 # --- the config tab (side_config.png) ----------------------------------------------------------------------------------
 TAB = (0, 0, 24, 26)
-PANEL_AT = (0, 32, 124, 150)
+PANEL_AT = (0, 32, 118, 150)
 WRENCH_ICON = (130, 0)              # 16 x 16
 BOLT_ICON = (150, 0)                # 10 x 10
 
@@ -319,7 +322,7 @@ def side_config() -> None:
     t.hline(px + 6, py + 104, pw - 12, SHADE)
     t.hline(px + 6, py + 105, pw - 12, WHITE)
     w = wrench()
-    shaded(t, WRENCH_ICON[0], WRENCH_ICON[1], w, STEEL, hexc("#2a2a2a"))
+    shaded(t, WRENCH_ICON[0], WRENCH_ICON[1], w, STEEL, hexc("#2a2a2a"), keep_clear=WRENCH_JAW)
     b = bolt()
     shaded(t, BOLT_ICON[0], BOLT_ICON[1], b, GOLD, hexc("#6a3a00"), corners=False)
     t.img.save(GUI / "side_config.png")

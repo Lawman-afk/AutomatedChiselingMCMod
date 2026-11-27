@@ -47,7 +47,7 @@ public class ChiselingMachineScreen extends AbstractContainerScreen<ChiselingMac
     // Layout (mirrored from tools/gui.py).
     private static final int W = 176, H = 222;
     private static final int ENERGY_X = 8, ENERGY_Y = 18, ENERGY_W = 12, ENERGY_H = 92;
-    private static final int ARROW_X = 46, ARROW_Y = 19, ARROW_W = 22, ARROW_H = 15, LAMP_X = 11, LAMP_Y = 6, LAMP_S = 6;
+    private static final int ARROW_X = 46, ARROW_Y = 19, ARROW_W = 22, ARROW_H = 15, LAMP_X = 11, LAMP_Y = 7, LAMP_S = 6;
     private static final int POWER_X = 150, POWER_Y = 18, SEARCH_X = 26, SEARCH_Y = 40, SEARCH_W = 126, SEARCH_H = 12;
     private static final int GRID_X = 26, GRID_Y = 54, COLS = 7, ROWS = 3, TILE_W = 18, TILE_H = 18;
     /** The scroll bar's track (its frame: the grid's frame's height), and its thumb, a pixel wider than it on each side. */
@@ -191,11 +191,11 @@ public class ChiselingMachineScreen extends AbstractContainerScreen<ChiselingMac
             g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + ARROW_X, y + ARROW_Y, ARROW_FILL_U, ARROW_FILL_V, aw, ARROW_H, 256, 256);
         }
         MachineStatus status = this.menu.status();
-        g.fill(x + LAMP_X, y + LAMP_Y, x + LAMP_X + LAMP_S, y + LAMP_Y + LAMP_S, status.lampColor());
+        lamp(g, x + LAMP_X, y + LAMP_Y, status.lampColor());
         // The on/off switch: a button with the power sign, green on, red off.
         boolean overPower = in(mouseX - x, mouseY - y, POWER_X, POWER_Y, 18, 18);
         g.blitSprite(RenderPipelines.GUI_TEXTURED, overPower ? BUTTON_OVER : BUTTON, x + POWER_X, y + POWER_Y, 18, 18);
-        g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + POWER_X + 3, y + POWER_Y + 3, POWER_U + (this.menu.enabled() ? 0 : 14), POWER_V,
+        g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + POWER_X + 4, y + POWER_Y + 4, POWER_U + (this.menu.enabled() ? 0 : 14), POWER_V,
                 POWER_S, POWER_S, 256, 256);
         // The tool slots' chisel, only in the empty ones.
         for (int i = 0; i < ChiselingMachineBlockEntity.TOOL_SLOTS; i++) {
@@ -223,6 +223,24 @@ public class ChiselingMachineScreen extends AbstractContainerScreen<ChiselingMac
         int max = maxScroll();
         int ty = y + SCROLL_Y + 1 + (max == 0 ? 0 : this.scroll * (SCROLL_H - 2 - THUMB_H) / max);
         g.blitSprite(RenderPipelines.GUI_TEXTURED, max == 0 ? SCROLLER_OFF : SCROLLER, x + THUMB_X, ty, THUMB_W, THUMB_H);
+    }
+
+    /**
+     * The status lamp, 6 x 6: its colour lit from the top left, a lighter middle shading to a darker rim (a lamp's glass, no
+     * white glint).
+     */
+    private static void lamp(GuiGraphicsExtractor g, int x, int y, int color) {
+        for (int py = 0; py < LAMP_S; py++) {
+            for (int px = 0; px < LAMP_S; px++) {
+                double d = Math.hypot(px + 0.5 - 2.6, py + 0.5 - 2.6) / 4.2;   // 0 in the light, toward 1 at the far rim
+                g.fill(x + px, y + py, x + px + 1, y + py + 1, shade(color, 1.35 - 0.75 * Math.min(1, d)));
+            }
+        }
+    }
+
+    private static int shade(int argb, double k) {
+        int r = (int) Math.min(255, ((argb >> 16) & 0xFF) * k), gr = (int) Math.min(255, ((argb >> 8) & 0xFF) * k), b = (int) Math.min(255, (argb & 0xFF) * k);
+        return 0xFF000000 | r << 16 | gr << 8 | b;
     }
 
     /** Why the grid is empty. */
