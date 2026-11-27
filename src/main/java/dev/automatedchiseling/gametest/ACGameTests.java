@@ -219,7 +219,10 @@ public final class ACGameTests {
             ModTests.firstGroup("chipped_chisels_a_stack", "chipped", "chipped", "mason_table");
         }
         if (net.neoforged.fml.ModList.get().isLoaded("buildersdelight")) {
-            ModTests.firstGroup("builders_delight_chisels_a_stack", "buildersdelight", "buildersdelight", "iron_chisel");
+            ModTests.firstGroup("builders_delight_chisels_a_stack", "chiseldata", "buildersdelight", "iron_chisel");
+        }
+        if (net.neoforged.fml.ModList.get().isLoaded("architectschisel")) {
+            ModTests.firstGroup("architects_chisel_chisels_a_stack", "chiseldata", "architectschisel", "iron_chisel");
         }
         if (net.neoforged.fml.ModList.get().isLoaded("ae2")) {
             Ae2Tests.register();
