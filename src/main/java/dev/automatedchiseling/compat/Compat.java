@@ -18,6 +18,7 @@ public final class Compat {
         // The three "chisel" mods: told apart by their own classes.
         add("chisel", "com.periut.chisel.block.ChiselGroupLookup", "chiselreborn.ChiselRebornSource");
         add("chisel", "io.github.chiselteam.chisel.api.ChiselAPI", "chisel3.Chisel3Source");
+        add("chisel", "com.leclowndu93150.chisel.carving.CarvingHelper", "chiselmodern.ChiselModernSource");
     }
 
     /** Registers {@code source} (in this package) if mod {@code modId} is loaded and has {@code marker}, its own class. */
