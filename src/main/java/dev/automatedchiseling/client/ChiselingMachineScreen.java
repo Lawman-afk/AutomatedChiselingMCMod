@@ -48,7 +48,7 @@ public class ChiselingMachineScreen extends AbstractContainerScreen<ChiselingMac
     private static final int W = 176, H = 222;
     private static final int ENERGY_X = 8, ENERGY_Y = 18, ENERGY_W = 12, ENERGY_H = 92;
     private static final int ARROW_X = 46, ARROW_Y = 19, ARROW_W = 22, ARROW_H = 15, LAMP_X = 11, LAMP_Y = 7, LAMP_S = 6;
-    private static final int POWER_X = 150, POWER_Y = 18, SEARCH_X = 26, SEARCH_Y = 40, SEARCH_W = 126, SEARCH_H = 12;
+    private static final int POWER_X = 143, POWER_Y = 18, SEARCH_X = 26, SEARCH_Y = 40, SEARCH_W = 126, SEARCH_H = 12;
     private static final int GRID_X = 26, GRID_Y = 54, COLS = 7, ROWS = 3, TILE_W = 18, TILE_H = 18;
     /** The scroll bar's track (its frame: the grid's frame's height), and its thumb, a pixel wider than it on each side. */
     private static final int SCROLL_X = 157, SCROLL_Y = 53, SCROLL_W = 10, SCROLL_H = 56, THUMB_X = 156;
