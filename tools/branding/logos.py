@@ -378,6 +378,142 @@ SYMBOLS = {"cube": sym_cube, "cube line": sym_cube_line, "carved": sym_carved, "
            "window": sym_window, "variants": sym_variants, "spark": sym_spark}
 
 
+# ---- round two (terracotta): more symbols ------------------------------------------------------------------------------
+def rot_rect(c, along, length, width, r):
+    """A rounded rectangle centred on c, its length along the angle `along` (degrees)."""
+    a = math.radians(along)
+    ux, uy = math.cos(a), -math.sin(a)
+    vx, vy = -uy, ux
+    return poly_mask([(c[0] + x * ux + y * vx, c[1] + x * uy + y * vy) for x, y in rrect_pts(-length / 2, length / 2, width, r)])
+
+
+def sym_mallet():
+    """The mason's pair: a chisel in the colours, a white mallet crossed over it."""
+    c = (0.47, 0.455)
+    layer = clear()
+    tip = (c[0] - 0.19, c[1] + 0.19)
+    ch, whole = chisel(tip, 45, 0.78, "glow")
+    layer.alpha_composite(ch)
+    handle = rot_rect((c[0] + 0.07, c[1] + 0.07), 135, 0.40, 0.05, 0.025)
+    head = rot_rect((c[0] - 0.105, c[1] - 0.105), 45, 0.28, 0.14, 0.03)
+    mallet = union(handle, head)
+    over(layer, solid(WHITE, mallet), mallet)
+    return layer
+
+
+def sym_bricks():
+    """A wall of bricks in the colours, each its own shade; the white chisel at its top corner, sparks."""
+    layer = clear()
+    x0, y0, w, rows, bh, g = 0.22, 0.36, 0.48, 3, 0.10, 0.018
+    k = 0
+    for r in range(rows):
+        y = y0 + r * (bh + g)
+        xs = [x0, x0 + w / 2, x0 + w] if r % 2 == 0 else [x0, x0 + w / 4, x0 + 3 * w / 4, x0 + w]
+        for i in range(len(xs) - 1):
+            a, b = xs[i] + (g / 2 if i else 0), xs[i + 1] - (g / 2 if i < len(xs) - 2 else 0)
+            m = blank()
+            ImageDraw.Draw(m).rounded_rectangle((px(a), px(y), px(b), px(y + bh)), radius=px(0.012), fill=255)
+            layer.alpha_composite(solid(S.glow((0.1, 0.55, 0.3, 0.8, 0.45, 0.2, 0.65, 0.95, 0.35)[k % 9]), m))
+            k += 1
+    tip = (0.53, 0.35)
+    ch, whole = chisel(tip, 50, 0.72, "white")
+    over(layer, ch, whole)
+    for (dx, dy, r, t) in ((-0.07, -0.05, 0.03, 0.0), (0.075, 0.0, 0.022, 0.25)):
+        layer.alpha_composite(solid(S.glow(t), spark_mask(tip[0] + dx, tip[1] + dy, r)))
+    return layer
+
+
+def sym_shapes():
+    """One block's variants side by side: a full block, stairs, a slab, in the colours; the chisel over them."""
+    layer = clear()
+    y1, s, g = 0.70, 0.14, 0.035
+    x = 0.47 - (3 * s + 2 * g) / 2
+    shapes = [[(0, 0), (1, 0), (1, 1), (0, 1)],
+              [(0, 0), (0.5, 0), (0.5, 0.5), (1, 0.5), (1, 1), (0, 1)],
+              [(0, 0.5), (1, 0.5), (1, 1), (0, 1)]]
+    for i, sh in enumerate(shapes):
+        pts = [(x + i * (s + g) + u * s, y1 - s + v * s) for u, v in sh]
+        layer.alpha_composite(solid(S.glow((0.15, 0.5, 0.85)[i]), poly_mask(pts)))
+    tip = (0.47, y1 - s - 0.05)
+    ch, whole = chisel(tip, 65, 0.74, "white")
+    over(layer, ch, whole)
+    for (dx, dy, r, t) in ((-0.07, -0.02, 0.028, 0.0), (0.07, -0.04, 0.02, 0.25)):
+        layer.alpha_composite(solid(S.glow(t), spark_mask(tip[0] + dx, tip[1] + dy, r)))
+    return layer
+
+
+def sym_badge():
+    """As Particle Muter's and Culprit's: a white ring round a dark lens, the chisel in the colours inside, a spark."""
+    c, R, T = (0.47, 0.455), 0.29, 0.06
+    ring = blank()
+    ImageDraw.Draw(ring).ellipse((px(c[0] - R), px(c[1] - R), px(c[0] + R), px(c[1] + R)), fill=255)
+    layer = solid(WHITE, ring)
+    inner = blank()
+    ImageDraw.Draw(inner).ellipse((px(c[0] - R + T), px(c[1] - R + T), px(c[0] + R - T), px(c[1] + R - T)), fill=255)
+    layer.alpha_composite(solid(LENS, inner))
+    tip = (c[0] - 0.14, c[1] + 0.14)
+    ch, whole = chisel(tip, 45, 0.62, "glow")
+    ch.putalpha(ImageChops.multiply(ch.getchannel("A"), inner))
+    layer.alpha_composite(ch)
+    layer.alpha_composite(solid(S.glow(0.0), spark_mask(tip[0] - 0.035, tip[1] - 0.06, 0.03)))
+    return layer
+
+
+def face_map(face, u, v):
+    a, b, _, d = face
+    return (a[0] + u * (b[0] - a[0]) + v * (d[0] - a[0]), a[1] + u * (b[1] - a[1]) + v * (d[1] - a[1]))
+
+
+def face_lines(face, segs, width):
+    m = blank()
+    dr = ImageDraw.Draw(m)
+    for (u0, v0), (u1, v1) in segs:
+        p, q = face_map(face, u0, v0), face_map(face, u1, v1)
+        dr.line((px(p[0]), px(p[1]), px(q[0]), px(q[1])), fill=255, width=round(px(width)))
+    return m
+
+
+BRICK_LINES = [((0.05, 0.5), (0.95, 0.5)), ((0.5, 0.05), (0.5, 0.5)), ((0.25, 0.5), (0.25, 0.95)), ((0.75, 0.5), (0.75, 0.95))]
+
+
+def sym_faces():
+    """A block carved three ways, a face each: tiles on top, bricks on the left, a framed panel on the right; the white
+    chisel striking it."""
+    top, left, right = cube_faces(*CUBE)
+    layer = clear()
+    top_q = [top[3], top[0], top[1], top[2]]
+    for q, t, carve in ((top_q, 0.05, [((0.5, 0.08), (0.5, 0.92)), ((0.08, 0.5), (0.92, 0.5))]),
+                        (list(left), 0.5, BRICK_LINES),
+                        (list(right), 0.9, [((0.22, 0.22), (0.78, 0.22)), ((0.78, 0.22), (0.78, 0.78)),
+                                            ((0.78, 0.78), (0.22, 0.78)), ((0.22, 0.78), (0.22, 0.22))])):
+        q = shrink(q, 0.92)
+        face = solid(S.glow(t), poly_mask(q))
+        cut(face, face_lines(q, carve, 0.014))
+        layer.alpha_composite(face)
+    return with_strike(layer)
+
+
+def sym_before_after():
+    """A plain block becomes a carved one: a pale cube, a white arrow, a cube in the colours with brick lines."""
+    layer = clear()
+    for (cx, carved) in ((0.27, False), (0.67, True)):
+        top, left, right = cube_faces(cx, 0.46, 0.13)
+        for n, q in enumerate((top, left, right)):
+            q = shrink(q, 0.92)
+            col = S.glow((0.1, 0.5, 0.9)[n]) if carved else tuple(round(v * (1.0, 0.86, 0.72)[n]) for v in WHITE)
+            f = solid(col, poly_mask(q))
+            if carved and n:
+                cut(f, face_lines(q, BRICK_LINES, 0.011))
+            layer.alpha_composite(f)
+    arrow = poly_mask([(0.40, 0.445), (0.47, 0.445), (0.47, 0.415), (0.53, 0.475), (0.47, 0.535), (0.47, 0.505), (0.40, 0.505)])
+    layer.alpha_composite(solid(WHITE, arrow))
+    return layer
+
+
+SYMBOLS.update({"mallet": sym_mallet, "bricks": sym_bricks, "shapes": sym_shapes, "badge": sym_badge,
+                "faces": sym_faces, "before after": sym_before_after})
+
+
 # ---- the ground, the tape, the logo (Particle Muter's) -----------------------------------------------------------------
 def ground(top=(27, 30, 40), bottom=(14, 16, 22)):
     t = np.linspace(0, 1, N)[:, None, None]

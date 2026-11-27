@@ -1,7 +1,7 @@
 """Automated Chiseling's branding style: its colours, type and stripe, made as Culprit's and Particle Muter's are: the
 same dark slate ground, the same type (Russo One for titles, Rajdhani Bold for words), and the user's stripe across the
-corner. Its colours are the machine's own: the cream of the sparks where the chisel strikes, then the blues of its lit
-window, pale to deep, as a scale of six stops. Both fonts are under the SIL Open Font License (their licences beside them in fonts/).
+corner. Its colours are terracotta's, the user's pick (the first round's blues were too close to Particle Muter's):
+sandstone to clay, pale to deep, as a scale of six stops. Both fonts are under the SIL Open Font License (their licences beside them in fonts/).
 """
 from pathlib import Path
 
@@ -14,8 +14,8 @@ FONTS = HERE / "fonts"
 TITLE_FONT = FONTS / "RussoOne-Regular.ttf"
 TAG_FONT = FONTS / "Rajdhani-Bold.ttf"
 
-# The mod's scale: the sparks' cream, then the lit window's blues (the block's textures), pale to deep.
-GLOW = [(0xFF, 0xF1, 0xC4), (0xD8, 0xEC, 0xFA), (0xA9, 0xCD, 0xEA), (0x70, 0xAA, 0xDA), (0x4A, 0x8C, 0xC0), (0x2C, 0x62, 0x9C)]
+# The mod's scale: terracotta, sandstone to clay (palettes.py), pale to deep.
+GLOW = [(0xF6, 0xE8, 0xD0), (0xEC, 0xC9, 0xA0), (0xDC, 0xA0, 0x70), (0xC8, 0x7A, 0x52), (0xA8, 0x5A, 0x40), (0x7E, 0x42, 0x34)]
 WHITE = (242, 244, 248)
 SLATE = (16, 18, 22)             # Culprit's panel (the gaps in the stripe)
 NIGHT = (11, 12, 17)
