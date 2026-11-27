@@ -12,6 +12,7 @@ version = mod_version
 group = mod_group_id
 
 repositories {
+    mavenCentral()
     // The chisel mods, AE2, Iris and Sodium, Distant Horizons as released: compile-only or dev runs, never
     // dependencies of the mod.
     exclusiveContent {
@@ -120,6 +121,11 @@ dependencies {
     compileOnly "maven.modrinth:rechiseled:${rechiseled_version}"
     compileOnly "maven.modrinth:chisel-reborn:${chisel_reborn_version}"
     compileOnly "curse.maven:chisel-3-${chisel3_file}"
+    compileOnly "org.appliedenergistics:appliedenergistics2:${ae2_version}:api"
+    if (providers.gradleProperty('withAE2').isPresent()) {
+        localRuntime "org.appliedenergistics:appliedenergistics2:${ae2_version}"
+        localRuntime "org.appliedenergistics:guideme:${guideme_version}"
+    }
     // The three "chisel" mods share a mod id, so a dev run takes one of them at a time.
     if (providers.gradleProperty('withChiselReborn').isPresent()) {
         localRuntime "maven.modrinth:chisel-reborn:${chisel_reborn_version}"

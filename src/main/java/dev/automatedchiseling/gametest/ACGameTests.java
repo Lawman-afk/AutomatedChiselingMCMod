@@ -209,6 +209,9 @@ public final class ACGameTests {
         if (net.neoforged.fml.ModList.get().isLoaded("nemos_woodcutter")) {
             ModTests.nemos();
         }
+        if (net.neoforged.fml.ModList.get().isLoaded("ae2")) {
+            Ae2Tests.register();
+        }
 
         test("a_job_is_made_and_sent_back", 40, h -> {
             ChiselingMachineBlockEntity m = machine(h, null);         // no choice at all: a job doesn't need one

@@ -29,6 +29,9 @@ public class AutomatedChiseling {
         Variants.register(RecipeTypeSource.stonecutter());
         RecipeTypeSource.woodcutters().forEach(Variants::register);
         dev.automatedchiseling.compat.Compat.register();
+        if (net.neoforged.fml.ModList.get().isLoaded("ae2")) {
+            dev.automatedchiseling.compat.ae2.Ae2Compat.register(modBus);    // pattern providers (DESIGN.md §6)
+        }
         // The groups are built once the server's data is loaded (and again on each reload: ACNetwork).
         NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) -> Variants.rebuild(event.getServer()));
     }

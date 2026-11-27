@@ -86,6 +86,17 @@ public class ChiselingMachineBlockEntity extends BlockEntity implements MenuProv
 
     public record Job(ItemStack input, Item target, int made) {}
 
+    /** An adapter another mod's support keeps on the machine (AE2's crafting machine), typed Object so this class never names it. */
+    private @Nullable Object compatAdapter;
+
+    public @Nullable Object compatAdapter() {
+        return this.compatAdapter;
+    }
+
+    public void setCompatAdapter(@Nullable Object adapter) {
+        this.compatAdapter = adapter;
+    }
+
     private final ContainerData data = new ContainerData() {
         @Override
         public int get(int index) {
