@@ -30,10 +30,18 @@ final class SideConfigTab {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AutomatedChiseling.MODID, "textures/gui/side_config.png");
     // Sprites (mirrored from tools/gui.py's side_config()).
     private static final int TAB_W = 24, TAB_H = 26, PANEL_V = 32, PANEL_W = 112, PANEL_H = 150;
-    private static final int FRAME_U = 120, ICON_U = 140, FRONT_U = 160, CHANNEL_U = 120, CHANNEL_ON_V = 24, CHANNEL_OFF_V = 40;
-    private static final int CHECK_V = 56, CHECK_OFF_U = 120, CHECK_ON_U = 132;
-    private static final int ICON_ITEMS_U = 164, ICON_ENERGY_U = 174, ICON_V = 24;
-    private static final int RS_BUTTON_U = 120, RS_BUTTON_V = 70, RS_ICON_U = 164, RS_ICON_V = 70;
+    private static final int WRENCH_U = 120, WRENCH_V = 0, BOLT_U = 139, BOLT_V = 0;
+    // Vanilla's checkbox; the faces are the machine's own block textures.
+    private static final Identifier CHECK = Identifier.withDefaultNamespace("widget/checkbox");
+    private static final Identifier CHECK_OVER = Identifier.withDefaultNamespace("widget/checkbox_highlighted");
+    private static final Identifier CHECKED = Identifier.withDefaultNamespace("widget/checkbox_selected");
+    private static final Identifier CHECKED_OVER = Identifier.withDefaultNamespace("widget/checkbox_selected_highlighted");
+    private static final Identifier FACE_FRONT = Identifier.fromNamespaceAndPath(AutomatedChiseling.MODID, "textures/block/chiseling_machine_front.png");
+    private static final Identifier FACE_SIDE = Identifier.fromNamespaceAndPath(AutomatedChiseling.MODID, "textures/block/chiseling_machine_side.png");
+    private static final Identifier FACE_TOP = Identifier.fromNamespaceAndPath(AutomatedChiseling.MODID, "textures/block/chiseling_machine_top.png");
+    /** The redstone modes' icons: ignore it (gunpowder), run with a signal (dust), run without one (the torch, an inverter). */
+    private static final net.minecraft.world.item.Item[] RS_ICONS = {net.minecraft.world.item.Items.GUNPOWDER,
+            net.minecraft.world.item.Items.REDSTONE, net.minecraft.world.item.Items.REDSTONE_TORCH};
     // Where things are on the open panel.
     private static final int CHANNEL_X = 6, CHANNEL_Y = 22, CHANNEL_W = 40, CHANNEL_H = 12, CHANNEL_STEP = 14;
     private static final int GRID_X = 50, GRID_Y = 22, CELL = 20, EJECT_Y = 88, RS_LABEL_Y = 110, RS_Y = 122, RS_STEP = 22;
@@ -71,12 +79,14 @@ final class SideConfigTab {
         int x = a.getX(), y = a.getY();
         if (!open) {
             g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0, 0, TAB_W, TAB_H, 256, 256);
+            g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + 4, y + 5, WRENCH_U, WRENCH_V, 16, 16, 256, 256);
             if (a.contains(mouseX, mouseY)) {
                 g.setTooltipForNextFrame(Component.translatable(KEY + "tab"), mouseX, mouseY);
             }
             return;
         }
         g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0, PANEL_V, PANEL_W, PANEL_H, 256, 256);
+        g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + 3, y + 3, WRENCH_U, WRENCH_V, 16, 16, 256, 256);
         g.text(font, Component.translatable(KEY + "title"), x + 20, y + 7, TEXT, false);
         for (Channel c : Channel.values()) {
             channelButton(g, font, x + CHANNEL_X, y + CHANNEL_Y + c.ordinal() * CHANNEL_STEP, c == selected, c);
@@ -86,35 +96,41 @@ final class SideConfigTab {
         for (Cell cell : CELLS) {
             Face face = cell.face();
             int fx = x + GRID_X + cell.col() * CELL, fy = y + GRID_Y + cell.row() * CELL;
-            g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, fx, fy, FRAME_U, 0, 18, 18, 256, 256);
-            g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, fx + 1, fy + 1, face == Face.FRONT ? FRONT_U : ICON_U, 0, 16, 16, 256, 256);
+            slotFrame(g, fx, fy);
+            Identifier tex = face == Face.FRONT ? FACE_FRONT : face == Face.TOP || face == Face.BOTTOM ? FACE_TOP : FACE_SIDE;
+            g.blit(RenderPipelines.GUI_TEXTURED, tex, fx + 1, fy + 1, 0, 0, 16, 16, 16, 16);
             if (selected == Channel.ENERGY) {
                 if (sides.energy(face)) {
-                    g.fill(fx + 1, fy + 1, fx + 17, fy + 17, 0x90FFD23C);
-                    g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, fx + 5, fy + 5, ICON_ENERGY_U, ICON_V, 8, 8, 256, 256);
+                    g.fill(fx + 1, fy + 1, fx + 17, fy + 17, 0x70FFD23C);
+                    g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, fx + 4, fy + 4, BOLT_U, BOLT_V, 10, 10, 256, 256);
                 } else {
                     g.fill(fx + 1, fy + 1, fx + 17, fy + 17, 0x70303030);
                 }
             } else {
                 SideConfig.ItemMode mode = sides.items(face);
-                g.fill(fx + 1, fy + 1, fx + 17, fy + 17, mode == SideConfig.ItemMode.NONE ? 0x70303030 : mode.color());
+                // (a lighter wash than the item mode's own colour, so the block's face shows through)
+                g.fill(fx + 1, fy + 1, fx + 17, fy + 17, mode == SideConfig.ItemMode.NONE ? 0x70303030 : (mode.color() & 0x00FFFFFF) | 0x80000000);
             }
             if (inside(mouseX, mouseY, fx, fy, 18, 18)) {
                 g.fill(fx + 1, fy + 1, fx + 17, fy + 17, 0x50FFFFFF);
                 hovered = cell;
             }
         }
-        g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + 8, y + EJECT_Y, sides.autoEject() ? CHECK_ON_U : CHECK_OFF_U, CHECK_V, 10, 10, 256, 256);
-        g.text(font, Component.translatable(KEY + "auto_eject"), x + 22, y + EJECT_Y + 1, TEXT, false);
+        boolean overEject = inside(mouseX, mouseY, x + 6, y + EJECT_Y - 2, 90, 18);
+        g.blitSprite(RenderPipelines.GUI_TEXTURED, sides.autoEject() ? (overEject ? CHECKED_OVER : CHECKED) : (overEject ? CHECK_OVER : CHECK),
+                x + 8, y + EJECT_Y - 2, 17, 17);
+        g.text(font, Component.translatable(KEY + "auto_eject"), x + 29, y + EJECT_Y + 2, TEXT, false);
         // Redstone: the three modes as buttons, the one in use pressed.
         g.text(font, Component.translatable(KEY + "redstone"), x + 8, y + RS_LABEL_Y, TEXT, false);
         RedstoneMode current = this.menu.redstoneMode();
         @Nullable RedstoneMode hoveredMode = null;
         for (RedstoneMode mode : RedstoneMode.values()) {
             int bx = x + 8 + mode.ordinal() * RS_STEP, by = y + RS_Y;
-            g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, bx, by, RS_BUTTON_U + (mode == current ? 22 : 0), RS_BUTTON_V, 20, 20, 256, 256);
-            g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, bx + 2, by + 2, RS_ICON_U + mode.ordinal() * 16, RS_ICON_V, 16, 16, 256, 256);
-            if (inside(mouseX, mouseY, bx, by, 20, 20)) {
+            boolean over = inside(mouseX, mouseY, bx, by, 20, 20);
+            g.blitSprite(RenderPipelines.GUI_TEXTURED, mode == current ? ChiselingMachineScreen.BUTTON_DOWN
+                    : over ? ChiselingMachineScreen.BUTTON_OVER : ChiselingMachineScreen.BUTTON, bx, by, 20, 20);
+            g.fakeItem(new net.minecraft.world.item.ItemStack(RS_ICONS[mode.ordinal()]), bx + 2, by + 2);
+            if (over) {
                 hoveredMode = mode;
             }
         }
@@ -127,15 +143,33 @@ final class SideConfigTab {
                     Optional.empty(), mouseX, mouseY);
         } else if (hoveredMode != null) {
             g.setTooltipForNextFrame(Component.translatable(hoveredMode.translationKey()), mouseX, mouseY);
-        } else if (inside(mouseX, mouseY, x + 6, y + EJECT_Y - 2, 90, 14)) {
+        } else if (overEject) {
             g.setTooltipForNextFrame(Component.translatable(KEY + "auto_eject_tip"), mouseX, mouseY);
         }
     }
 
     private void channelButton(GuiGraphicsExtractor g, Font font, int x, int y, boolean on, Channel channel) {
-        g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, CHANNEL_U, on ? CHANNEL_ON_V : CHANNEL_OFF_V, CHANNEL_W, CHANNEL_H, 256, 256);
-        g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + 2, y + 2, channel == Channel.ITEMS ? ICON_ITEMS_U : ICON_ENERGY_U, ICON_V, 8, 8, 256, 256);
-        small(g, font, Component.translatable(KEY + (channel == Channel.ITEMS ? "items" : "energy")), x + 12, y + 3, on ? TEXT : TEXT_DIM);
+        g.blitSprite(RenderPipelines.GUI_TEXTURED, on ? ChiselingMachineScreen.BUTTON_DOWN : ChiselingMachineScreen.BUTTON, x, y, CHANNEL_W, CHANNEL_H);
+        if (channel == Channel.ITEMS) {
+            // A chest, at half size.
+            g.pose().pushMatrix();
+            g.pose().translate(x + 2, y + 2);
+            g.pose().scale(0.5f, 0.5f);
+            g.fakeItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CHEST), 0, 0);
+            g.pose().popMatrix();
+        } else {
+            g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + 1, y + 1, BOLT_U, BOLT_V, 10, 10, 256, 256);
+        }
+        small(g, font, Component.translatable(KEY + (channel == Channel.ITEMS ? "items" : "energy")), x + 12, y + 3, on ? TEXT_DIM : 0xFFFFFFFF);
+    }
+
+    /** A slot's frame round a face: dark top and left, white bottom and right. */
+    private static void slotFrame(GuiGraphicsExtractor g, int x, int y) {
+        g.fill(x, y, x + 18, y + 18, 0xFF8B8B8B);
+        g.fill(x, y, x + 17, y + 1, 0xFF373737);
+        g.fill(x, y, x + 1, y + 17, 0xFF373737);
+        g.fill(x + 1, y + 17, x + 18, y + 18, 0xFFFFFFFF);
+        g.fill(x + 17, y + 1, x + 18, y + 18, 0xFFFFFFFF);
     }
 
     /** Text at 3/4 size, for the channel buttons. */
@@ -190,7 +224,7 @@ final class SideConfigTab {
                 return true;
             }
         }
-        if (inside(mx, my, x + 6, y + EJECT_Y - 2, 90, 14)) {
+        if (inside(mx, my, x + 6, y + EJECT_Y - 2, 90, 18)) {
             send(ChiselingMachineMenu.BUTTON_AUTO_EJECT);
         }
         return true;                                      // the panel's background never drops the held item
