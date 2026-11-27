@@ -1552,6 +1552,13 @@ FILE_FIXES: dict[str, list] = {
              "        this.g.blit(sprite.withPath(p -> \"textures/gui/sprites/\" + p + \".png\"), x, y, 0, 0, width, height, width, height);\n"),
         swap("tinted(color, () -> this.g.blitSprite(sprite, x, y, width, height));",
              "tinted(color, () -> this.g.blit(sprite.withPath(p -> \"textures/gui/sprites/\" + p + \".png\"), x, y, 0, 0, width, height, width, height));"),
+        # (this mod's) vanilla's own GUI sprites, which 1.20.1 has only as parts of its older textures: legacy/client/LegacySprites.
+        swap("""    public void blitSprite(RenderPipeline pipeline, ResourceLocation sprite, int x, int y, int width, int height) {
+""", """    public void blitSprite(RenderPipeline pipeline, ResourceLocation sprite, int x, int y, int width, int height) {
+        if (dev.automatedchiseling.legacy.client.LegacySprites.draw(this.g, sprite, x, y, width, height)) {
+            return;
+        }
+"""),
     ],
     # Forge 1.20.1 makes a mod with no arguments: its bus and container are found; the stand-ins start first, the config
     # goes through the loading context, and the client half (no mod of its own here) is started by the mod on the client.

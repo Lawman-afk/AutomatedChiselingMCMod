@@ -162,6 +162,9 @@ public final class GuiGraphicsExtractor {
     }
 
     public void blitSprite(RenderPipeline pipeline, ResourceLocation sprite, int x, int y, int width, int height) {
+        if (dev.automatedchiseling.legacy.client.LegacySprites.draw(this.g, sprite, x, y, width, height)) {
+            return;
+        }
         this.g.blit(sprite.withPath(p -> "textures/gui/sprites/" + p + ".png"), x, y, 0, 0, width, height, width, height);
     }
 
