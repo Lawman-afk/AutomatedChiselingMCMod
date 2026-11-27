@@ -40,7 +40,7 @@ repositories {
 }
 
 base {
-    archivesName = mod_id
+    archivesName = "${mod_id}-mc${minecraft_version}"
 }
 
 // The licence travels in the jar (MIT asks for its notice in every copy); the dev aid (the prepared test world and
