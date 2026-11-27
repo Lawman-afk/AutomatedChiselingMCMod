@@ -66,7 +66,7 @@ public final class RecipeTypeSource implements VariantSource {
     /** The woodcutter workstations (DESIGN.md §2, "Woodcutter workstations are covered too"). */
     public static List<RecipeTypeSource> woodcutters() {
         return List.of(
-                new RecipeTypeSource("nemos_woodcutter", id("nemos_woodcutter", "woodcutting"), family("nemos_woodcutter", "_woodcutter")),
+                new RecipeTypeSource("nemos_woodcutter", id("nemos_woodcutter", "woodcutting"), family("nemos_woodcutter", "woodcutter")),   // 26.3: one per wood; 26.1.2: one "woodcutter"
                 new RecipeTypeSource("sawmill", id("sawmill", "woodcutting"), ids(id("sawmill", "sawmill"))),
                 new RecipeTypeSource("corail_woodcutter", id("corail_woodcutter", "woodcutting"), family("corail_woodcutter", "woodcutter")),
                 new RecipeTypeSource("woodworks", id("woodworks", "sawing"), family("woodworks", "sawmill")));

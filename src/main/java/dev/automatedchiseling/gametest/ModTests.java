@@ -42,14 +42,15 @@ final class ModTests {
         });
     }
 
-    /** Nemo's Woodcutter: any of its woodcutters is a tool; oak logs into planks at its rate (4 a log). */
+    /** Nemo's Woodcutter: any of its woodcutters is a tool (26.1.2 has one for every wood); oak logs into planks at its rate (4 a log). */
     static void nemos() {
         ACGameTests.test("nemos_woodcutter_saws_a_stack", 40, h -> {
             Group g = Variants.server().group("nemos_woodcutter:minecraft:oak_log");
             h.assertTrue(g != null && g.members().contains(Items.OAK_PLANKS), "oak logs have a woodcutter group with planks");
             ChiselingMachineBlockEntity m = ACGameTests.machine(h, null);
             m.inventory().setItem(0, ItemStack.EMPTY);
-            m.inventory().setItem(1, new ItemStack(item("nemos_woodcutter", "birch_woodcutter")));
+            Item cutter = item("nemos_woodcutter", "birch_woodcutter");            // 26.3: one per wood; 26.1.2: one woodcutter
+            m.inventory().setItem(1, new ItemStack(cutter == Items.AIR ? item("nemos_woodcutter", "woodcutter") : cutter));
             m.choose(g.key(), Items.OAK_PLANKS);
             m.inventory().setItem(ChiselingMachineBlockEntity.INPUT, new ItemStack(Items.OAK_LOG, 16));
             h.runAfterDelay(ChiselingMachineBlockEntity.TICKS + 3, () -> {
