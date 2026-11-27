@@ -174,14 +174,14 @@ def grid(rows) -> set:
 
 def power_sign() -> set:
     """The switch's power sign, in 16 x 16: a ring 2 px thick round (8, 8.5), broken 40 degrees each side of the top, and a
-    2 px bar down through the gap."""
+    2 px bar from just above the ring to its middle."""
     shape = set()
     for y in range(16):
         for x in range(16):
             dx, dy = x + 0.5 - 8.0, y + 0.5 - 8.5
             if 4.4 <= math.hypot(dx, dy) <= 6.4 and abs(math.degrees(math.atan2(dx, -dy))) > 40:
                 shape.add((x, y))
-            if x in (7, 8) and 1 <= y <= 8:
+            if x in (7, 8) and 2 <= y <= 7:
                 shape.add((x, y))
     return shape
 
@@ -325,7 +325,7 @@ def window() -> None:
     # The switch: the power sign in white when on, grey when off, with the shadow vanilla puts under button text (the user's
     # pick: tools/icon_options.py's second batch, option 1).
     sign = power_sign()
-    for k, colour in enumerate(("#ffffff", "#a0a0a0")):
+    for k, colour in enumerate(("#e0e0e0", "#a0a0a0")):             # (vanilla's button text white, and its grey)
         x0 = POWER_ICON[0] + k * 18
         for x, y in sign:
             t.px(x0 + x + 1, POWER_ICON[1] + y + 1, hexc("#3f3f3f"))
