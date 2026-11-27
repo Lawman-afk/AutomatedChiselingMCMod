@@ -205,9 +205,21 @@ public final class ACGameTests {
             if (Variants.source("chisel3") != null) {
                 ModTests.chisel3();
             }
+            if (Variants.source("chiselmodern") != null) {
+                ModTests.chiselModern();
+            }
         }
         if (net.neoforged.fml.ModList.get().isLoaded("nemos_woodcutter")) {
             ModTests.nemos();
+        }
+        if (net.neoforged.fml.ModList.get().isLoaded("sawmill")) {
+            ModTests.sawmill();
+        }
+        if (net.neoforged.fml.ModList.get().isLoaded("chipped")) {
+            ModTests.firstGroup("chipped_chisels_a_stack", "chipped", "chipped", "mason_table");
+        }
+        if (net.neoforged.fml.ModList.get().isLoaded("buildersdelight")) {
+            ModTests.firstGroup("builders_delight_chisels_a_stack", "buildersdelight", "buildersdelight", "iron_chisel");
         }
         if (net.neoforged.fml.ModList.get().isLoaded("ae2")) {
             Ae2Tests.register();

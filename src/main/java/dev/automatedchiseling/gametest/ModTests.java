@@ -42,14 +42,15 @@ final class ModTests {
         });
     }
 
-    /** Nemo's Woodcutter: any of its woodcutters is a tool; oak logs into planks at its rate (4 a log). */
+    /** Nemo's Woodcutter: any of its woodcutters is a tool (26.1.2 has one for every wood); oak logs into planks at its rate (4 a log). */
     static void nemos() {
         ACGameTests.test("nemos_woodcutter_saws_a_stack", 40, h -> {
             Group g = Variants.server().group("nemos_woodcutter:minecraft:oak_log");
             h.assertTrue(g != null && g.members().contains(Items.OAK_PLANKS), "oak logs have a woodcutter group with planks");
             ChiselingMachineBlockEntity m = ACGameTests.machine(h, null);
             m.inventory().setItem(0, ItemStack.EMPTY);
-            m.inventory().setItem(1, new ItemStack(item("nemos_woodcutter", "birch_woodcutter")));
+            Item cutter = item("nemos_woodcutter", "birch_woodcutter");            // 26.3: one per wood; 26.1.2: one woodcutter
+            m.inventory().setItem(1, new ItemStack(cutter == Items.AIR ? item("nemos_woodcutter", "woodcutter") : cutter));
             m.choose(g.key(), Items.OAK_PLANKS);
             m.inventory().setItem(ChiselingMachineBlockEntity.INPUT, new ItemStack(Items.OAK_LOG, 16));
             h.runAfterDelay(ChiselingMachineBlockEntity.TICKS + 3, () -> {
@@ -69,6 +70,63 @@ final class ModTests {
             ChiselingMachineBlockEntity m = ACGameTests.machine(h, null);
             m.inventory().setItem(0, ItemStack.EMPTY);
             m.inventory().setItem(1, new ItemStack(item("chisel", "chisel_iron")));
+            m.choose(g.key(), to);
+            m.inventory().setItem(ChiselingMachineBlockEntity.INPUT, new ItemStack(from, 64));
+            h.runAfterDelay(ChiselingMachineBlockEntity.TICKS + 3, () -> {
+                h.assertTrue(ACGameTests.count(m, to) == 64, "64 " + BuiltInRegistries.ITEM.getKey(from) + " became 64 "
+                        + BuiltInRegistries.ITEM.getKey(to) + ", not " + ACGameTests.count(m, to));
+                h.succeed();
+            });
+        });
+    }
+
+    /** Chisel Modern: its iron chisel opens its carving groups (its tags); a stack of a group's first block becomes its second. */
+    static void chiselModern() {
+        ACGameTests.test("chisel_modern_chisels_a_stack", 40, h -> {
+            Group g = Variants.server().groups().stream().filter(x -> x.source().equals("chiselmodern")).findFirst().orElse(null);
+            h.assertTrue(g != null, "Chisel Modern has carving groups");
+            Item from = g.members().get(0), to = g.members().get(1);
+            ChiselingMachineBlockEntity m = ACGameTests.machine(h, null);
+            m.inventory().setItem(0, ItemStack.EMPTY);
+            m.inventory().setItem(1, new ItemStack(item("chisel", "iron_chisel")));
+            m.choose(g.key(), to);
+            m.inventory().setItem(ChiselingMachineBlockEntity.INPUT, new ItemStack(from, 64));
+            h.runAfterDelay(ChiselingMachineBlockEntity.TICKS + 3, () -> {
+                h.assertTrue(ACGameTests.count(m, to) == 64, "64 " + BuiltInRegistries.ITEM.getKey(from) + " became 64 "
+                        + BuiltInRegistries.ITEM.getKey(to) + ", not " + ACGameTests.count(m, to));
+                h.succeed();
+            });
+        });
+    }
+
+    /** Sawmill: its sawmill is a tool; oak logs into planks at its own rate (its recipes are made from crafting's). */
+    static void sawmill() {
+        ACGameTests.test("sawmill_saws_a_stack", 40, h -> {
+            Group g = Variants.server().group("sawmill:minecraft:oak_log");
+            h.assertTrue(g != null && g.members().contains(Items.OAK_PLANKS), "oak logs have a sawmill group with planks");
+            ChiselingMachineBlockEntity m = ACGameTests.machine(h, null);
+            m.inventory().setItem(0, ItemStack.EMPTY);
+            m.inventory().setItem(1, new ItemStack(item("sawmill", "sawmill")));
+            m.choose(g.key(), Items.OAK_PLANKS);
+            m.inventory().setItem(ChiselingMachineBlockEntity.INPUT, new ItemStack(Items.OAK_LOG, 16));
+            h.runAfterDelay(ChiselingMachineBlockEntity.TICKS + 3, () -> {
+                int planks = ACGameTests.count(m, Items.OAK_PLANKS);
+                h.assertTrue(planks >= 16 && m.inventory().getItem(ChiselingMachineBlockEntity.INPUT).isEmpty(),
+                        "16 oak logs became planks (" + planks + "), the input used up");
+                h.succeed();
+            });
+        });
+    }
+
+    /** Any source of groups any member of which converts to any other: a stack of its first group's first block becomes its second. */
+    static void firstGroup(String test, String source, String toolNamespace, String toolPath) {
+        ACGameTests.test(test, 40, h -> {
+            Group g = Variants.server().groups().stream().filter(x -> x.source().equals(source)).findFirst().orElse(null);
+            h.assertTrue(g != null, source + " has groups");
+            Item from = g.members().get(0), to = g.members().get(1);
+            ChiselingMachineBlockEntity m = ACGameTests.machine(h, null);
+            m.inventory().setItem(0, ItemStack.EMPTY);
+            m.inventory().setItem(1, new ItemStack(item(toolNamespace, toolPath)));
             m.choose(g.key(), to);
             m.inventory().setItem(ChiselingMachineBlockEntity.INPUT, new ItemStack(from, 64));
             h.runAfterDelay(ChiselingMachineBlockEntity.TICKS + 3, () -> {

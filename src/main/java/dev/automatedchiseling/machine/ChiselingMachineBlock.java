@@ -37,6 +37,11 @@ public class ChiselingMachineBlock extends BaseEntityBlock {
     }
 
     @Override
+    protected com.mojang.serialization.MapCodec<? extends ChiselingMachineBlock> codec() {
+        return simpleCodec(ChiselingMachineBlock::new);
+    }
+
+    @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, ACTIVE);
     }

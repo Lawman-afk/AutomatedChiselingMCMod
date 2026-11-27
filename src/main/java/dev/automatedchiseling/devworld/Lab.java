@@ -39,7 +39,7 @@ import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignText;
-import net.minecraft.world.level.block.entity.SignTextSlot;
+
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.minecraft.world.level.levelgen.WorldDimensions;
@@ -90,19 +90,19 @@ public final class Lab {
         }
         Minecraft mc = Minecraft.getInstance();
         mc.options.pauseOnLostFocus = false;
-        if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen) {
-            mc.gui.setScreen(null);
+        if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) {
+            mc.setScreen(null);
         }
         if (mc.options.tutorialStep != net.minecraft.client.tutorial.TutorialSteps.NONE) {
             mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
         }
-        if (mc.level == null && !worldMade && mc.gui.screen() instanceof net.minecraft.client.gui.screens.TitleScreen) {
+        if (mc.level == null && !worldMade && mc.screen instanceof net.minecraft.client.gui.screens.TitleScreen) {
             worldMade = true;
             try {
                 var settings = new LevelSettings("Chisel Lab", GameType.CREATIVE, LevelSettings.DifficultySettings.DEFAULT, true,
                         WorldDataConfiguration.DEFAULT);
                 mc.createWorldOpenFlows().createFreshLevel(fresh(mc, "chisel_lab"), settings, new WorldOptions(0L, false, false), Lab::flat,
-                        mc.gui.screen());
+                        mc.screen);
             } catch (IOException e) {
                 AutomatedChiseling.LOGGER.error("Lab: could not make a world", e);
             }
@@ -124,8 +124,8 @@ public final class Lab {
         if (++waited < SETTLE) {
             return;
         }
-        if (!mc.gui.hud.isHidden()) {
-            mc.gui.hud.toggle();
+        if (!mc.options.hideGui) {
+            mc.options.hideGui = !mc.options.hideGui;
         }
         int t = ++shot;
         if (t % EACH != 0) {
@@ -134,10 +134,10 @@ public final class Lab {
         int step = t / EACH;
         if (step > 1 && step - 2 < views.size()) {
             View v = views.get(step - 2);
-            if (v.name().startsWith("screen") && !v.name().equals("screen_config") && !v.name().equals("screen_ahead") && mc.gui.screen() instanceof ChiselingMachineScreen s) {
+            if (v.name().startsWith("screen") && !v.name().equals("screen_config") && !v.name().equals("screen_ahead") && mc.screen instanceof ChiselingMachineScreen s) {
                 check(s.cellsShown() > 0, "the " + v.name() + " picture's grid shows blocks (" + s.cellsShown() + ")");
             }
-            Screenshot.grab(mc.gameDirectory, "lab_" + v.name() + ".png", mc.gameRenderer.mainRenderTarget(), 1,
+            Screenshot.grab(mc.gameDirectory, "lab_" + v.name() + ".png", mc.getMainRenderTarget(), 1,
                     msg -> AutomatedChiseling.LOGGER.info("Lab: {}", msg.getString()));
         }
         if (step - 1 < views.size()) {
@@ -350,11 +350,11 @@ public final class Lab {
         BlockPos at = new BlockPos(x, y, z);
         level.setBlock(at, Blocks.OAK_SIGN.defaultBlockState().setValue(StandingSignBlock.ROTATION, 8), 3);
         if (level.getBlockEntity(at) instanceof SignBlockEntity sign) {
-            SignText.Mutable text = sign.getText(SignTextSlot.FRONT).asMutable();
+            SignText text = sign.getText(true);
             for (int i = 0; i < Math.min(4, lines.length); i++) {
-                text.setLine(i, Component.literal(lines[i]));
+                text = text.setMessage(i, Component.literal(lines[i]));
             }
-            sign.setText(text.asImmutable(), SignTextSlot.FRONT);
+            sign.setText(text, true);
             sign.setChanged();
             level.sendBlockUpdated(at, sign.getBlockState(), sign.getBlockState(), 3);
         }
@@ -367,7 +367,7 @@ public final class Lab {
                 .withBiomeAndLayers(List.of(new FlatLayerInfo(1, Blocks.BEDROCK), new FlatLayerInfo(20, Blocks.STONE),
                         new FlatLayerInfo(3, Blocks.DIRT), new FlatLayerInfo(1, Blocks.GRASS_BLOCK)),
                         java.util.Optional.empty(), biomes.getOrThrow(Biomes.PLAINS));
-        return WorldPresets.createTestWorldDimensions(registries).replaceOverworldGenerator(registries, new FlatLevelSource(settings));
+        return WorldPresets.createFlatWorldDimensions(registries).replaceOverworldGenerator(registries, new FlatLevelSource(settings));
     }
 
     private static String fresh(Minecraft mc, String name) throws IOException {

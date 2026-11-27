@@ -18,17 +18,23 @@ public final class Compat {
         // The three "chisel" mods: told apart by their own classes.
         add("chisel", "com.periut.chisel.block.ChiselGroupLookup", "chiselreborn.ChiselRebornSource");
         add("chisel", "io.github.chiselteam.chisel.api.ChiselAPI", "chisel3.Chisel3Source");
+        add("chisel", "com.leclowndu93150.chisel.carving.CarvingHelper", "chiselmodern.ChiselModernSource");
+        // Read from tags and data alone (no class of theirs is used): known by their mod ids.
+        add("chipped", null, "chipped.ChippedSource");
+        add("buildersdelight", null, "buildersdelight.BuildersDelightSource");
     }
 
-    /** Registers {@code source} (in this package) if mod {@code modId} is loaded and has {@code marker}, its own class. */
+    /** Registers {@code source} (in this package) if mod {@code modId} is loaded and has {@code marker}, its own class (null: any mod of that id). */
     private static void add(String modId, String marker, String source) {
         if (!ModList.get().isLoaded(modId)) {
             return;
         }
-        try {
-            Class.forName(marker, false, Compat.class.getClassLoader());
-        } catch (ClassNotFoundException e) {
-            return;                                     // another mod of that id (three chisel mods share "chisel")
+        if (marker != null) {
+            try {
+                Class.forName(marker, false, Compat.class.getClassLoader());
+            } catch (ClassNotFoundException e) {
+                return;                                 // another mod of that id (three chisel mods share "chisel")
+            }
         }
         try {
             Variants.register((VariantSource) Class.forName(Compat.class.getPackageName() + "." + source).getConstructor().newInstance());

@@ -65,7 +65,7 @@ public final class GameTestRegistration {
                 continue;
             }
             Holder<TestEnvironmentDefinition<?>> environment = environments.computeIfAbsent("default", b -> event.registerEnvironment(id(b)));
-            TestData<Holder<TestEnvironmentDefinition<?>>> data = new TestData<>(environment, Level.OVERWORLD, spec.structure(), spec.maxTicks(), 0,
+            TestData<Holder<TestEnvironmentDefinition<?>>> data = new TestData<>(environment, spec.structure(), spec.maxTicks(), 0,
                     true, Rotation.NONE, false, 1, 1, false, 0);
             ResourceKey<Consumer<GameTestHelper>> function = ResourceKey.create(Registries.TEST_FUNCTION, id(spec.name()));
             event.registerTest(id(spec.name()), new FunctionGameTestInstance(function, data));
