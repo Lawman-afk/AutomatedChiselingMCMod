@@ -21,26 +21,31 @@ public final class Compat {
         add("chisel", "com.leclowndu93150.chisel.carving.CarvingHelper", "chiselmodern.ChiselModernSource");
         // Read from tags and data alone (no class of theirs is used): known by their mod ids.
         add("chipped", null, "chipped.ChippedSource");
-        add("buildersdelight", null, "buildersdelight.BuildersDelightSource");
+        // Builder's Delight and Architect's Chisel share one data folder: one source for both (whichever is there).
+        if (!add("buildersdelight", null, "chiseldata.ChiselDataSource")) {
+            add("architectschisel", null, "chiseldata.ChiselDataSource");
+        }
     }
 
-    /** Registers {@code source} (in this package) if mod {@code modId} is loaded and has {@code marker}, its own class (null: any mod of that id). */
-    private static void add(String modId, String marker, String source) {
+    /** Registers {@code source} (in this package), and says so, if mod {@code modId} is loaded and has {@code marker}, its own class (null: any mod of that id). */
+    private static boolean add(String modId, String marker, String source) {
         if (!ModList.get().isLoaded(modId)) {
-            return;
+            return false;
         }
         if (marker != null) {
             try {
                 Class.forName(marker, false, Compat.class.getClassLoader());
             } catch (ClassNotFoundException e) {
-                return;                                 // another mod of that id (three chisel mods share "chisel")
+                return false;                           // another mod of that id (three chisel mods share "chisel")
             }
         }
         try {
             Variants.register((VariantSource) Class.forName(Compat.class.getPackageName() + "." + source).getConstructor().newInstance());
             AutomatedChiseling.LOGGER.info("Chisel support on: {}", modId);
+            return true;
         } catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
             AutomatedChiseling.LOGGER.warn("Chisel support for {} left off: its version doesn't have what it needs", modId, e);
+            return false;
         }
     }
 }

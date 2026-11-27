@@ -213,13 +213,22 @@ public final class ACGameTests {
             ModTests.nemos();
         }
         if (net.neoforged.fml.ModList.get().isLoaded("sawmill")) {
-            ModTests.sawmill();
+            ModTests.saws("sawmill_saws_a_stack", "sawmill", "sawmill", "sawmill");
+        }
+        if (net.neoforged.fml.ModList.get().isLoaded("corail_woodcutter")) {
+            ModTests.saws("corail_woodcutter_saws_a_stack", "corail_woodcutter", "corail_woodcutter", "oak_woodcutter");
+        }
+        if (net.neoforged.fml.ModList.get().isLoaded("woodworks")) {
+            ModTests.saws("woodworks_saws_a_stack", "woodworks", "woodworks", "sawmill");
         }
         if (net.neoforged.fml.ModList.get().isLoaded("chipped")) {
             ModTests.firstGroup("chipped_chisels_a_stack", "chipped", "chipped", "mason_table");
         }
         if (net.neoforged.fml.ModList.get().isLoaded("buildersdelight")) {
-            ModTests.firstGroup("builders_delight_chisels_a_stack", "buildersdelight", "buildersdelight", "iron_chisel");
+            ModTests.firstGroup("builders_delight_chisels_a_stack", "chiseldata", "buildersdelight", "iron_chisel");
+        }
+        if (net.neoforged.fml.ModList.get().isLoaded("architectschisel")) {
+            ModTests.firstGroup("architects_chisel_chisels_a_stack", "chiseldata", "architectschisel", "iron_chisel");
         }
         if (net.neoforged.fml.ModList.get().isLoaded("ae2")) {
             Ae2Tests.register();
