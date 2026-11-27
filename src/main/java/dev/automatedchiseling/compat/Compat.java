@@ -3,7 +3,7 @@ package dev.automatedchiseling.compat;
 import dev.automatedchiseling.AutomatedChiseling;
 import dev.automatedchiseling.variant.VariantSource;
 import dev.automatedchiseling.variant.Variants;
-import net.neoforged.fml.ModList;
+import net.minecraftforge.fml.ModList;
 
 /**
  * Registers a source for each chisel mod that is installed (DESIGN.md §2). Each is named by its class name, so its

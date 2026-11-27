@@ -27,7 +27,7 @@ import net.minecraft.world.item.ItemStack;
  * Rechiseled is (Compat); its classes are never touched otherwise.
  */
 public final class RechiseledSource implements VariantSource {
-    private static final ResourceLocation CHISEL = ResourceLocation.fromNamespaceAndPath("rechiseled", "chisel");
+    private static final ResourceLocation CHISEL = new ResourceLocation("rechiseled", "chisel");
     private static final ChiselingBlockShape[] SHAPES = {ChiselingBlockShape.BLOCK, ChiselingBlockShape.STAIRS, ChiselingBlockShape.SLAB};
 
     @Override

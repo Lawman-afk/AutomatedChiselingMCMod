@@ -147,12 +147,12 @@ public class ChiselingMachineBlockEntity extends BlockEntity implements MenuProv
     }
 
     private int slotLimit(int slot) {
-        return slot < TOOL_SLOTS ? 1 : Item.ABSOLUTE_MAX_STACK_SIZE;
+        return slot < TOOL_SLOTS ? 1 : 64;
     }
 
     /** Pipes and hoppers only put in what the machine has a choice for: never anything it would sit on. */
     private boolean automationAdmits(int slot, ItemResource resource) {
-        if (slot != INPUT || !resource.getComponentsPatch().isEmpty()) {
+        if (slot != INPUT || !dev.automatedchiseling.legacy.component.DataComponentPatch.of(resource).isEmpty()) {
             return false;
         }
         Item item = resource.getItem();
@@ -202,7 +202,7 @@ public class ChiselingMachineBlockEntity extends BlockEntity implements MenuProv
     private record Plan(Group group, Item target, VariantSource.Conversion conversion) {}
 
     private @Nullable Plan plan(ItemStack input) {
-        if (!input.getComponentsPatch().isEmpty()) {
+        if (!dev.automatedchiseling.legacy.component.DataComponentPatch.of(input).isEmpty()) {
             this.status = MachineStatus.SPECIAL;
             return null;
         }
@@ -258,7 +258,7 @@ public class ChiselingMachineBlockEntity extends BlockEntity implements MenuProv
             ItemStack in = this.inventory.getItem(slot);
             if (in.isEmpty()) {
                 room += probe.getMaxStackSize();
-            } else if (ItemStack.isSameItemSameComponents(in, probe)) {
+            } else if (ItemStack.isSameItemSameTags(in, probe)) {
                 room += Math.max(0, in.getMaxStackSize() - in.getCount());
             }
         }
@@ -352,7 +352,7 @@ public class ChiselingMachineBlockEntity extends BlockEntity implements MenuProv
      * exactly that; otherwise false and nothing changes.
      */
     public boolean offerJob(ItemStack input, Item target, int made, Direction returnTo) {
-        if (this.job != null || !this.jobOutput.isEmpty() || !this.enabled || redstoneHalted() || input.isEmpty() || !input.getComponentsPatch().isEmpty()) {
+        if (this.job != null || !this.jobOutput.isEmpty() || !this.enabled || redstoneHalted() || input.isEmpty() || !dev.automatedchiseling.legacy.component.DataComponentPatch.of(input).isEmpty()) {
             return false;
         }
         if (!canMakeExactly(input, target, made)) {
@@ -391,7 +391,7 @@ public class ChiselingMachineBlockEntity extends BlockEntity implements MenuProv
             setChanged();
         }
         if (!this.jobOutput.isEmpty() && this.jobReturn != null) {
-            ResourceHandler<ItemResource> to = level.getCapability(Capabilities.Item.BLOCK, this.worldPosition.relative(this.jobReturn),
+            ResourceHandler<ItemResource> to = dev.automatedchiseling.legacy.Caps.get(level, Capabilities.Item.BLOCK, this.worldPosition.relative(this.jobReturn),
                     this.jobReturn.getOpposite());
             if (to != null) {
                 int moved = ResourceHandlerUtil.insertStacking(to, ItemResource.of(this.jobOutput), this.jobOutput.getCount(), null);
@@ -450,7 +450,7 @@ public class ChiselingMachineBlockEntity extends BlockEntity implements MenuProv
         change.accept(this.sides);
         setChanged();
         if (this.level != null) {
-            this.level.invalidateCapabilities(this.worldPosition);
+            dev.automatedchiseling.legacy.Caps.invalidate(this.level, this.worldPosition);
             this.level.updateNeighborsAt(this.worldPosition, getBlockState().getBlock());
         }
     }
@@ -472,7 +472,7 @@ public class ChiselingMachineBlockEntity extends BlockEntity implements MenuProv
                 continue;
             }
             Direction dir = face.toDirection(facing);
-            ResourceHandler<ItemResource> handler = level.getCapability(Capabilities.Item.BLOCK, this.worldPosition.relative(dir), dir.getOpposite());
+            ResourceHandler<ItemResource> handler = dev.automatedchiseling.legacy.Caps.get(level, Capabilities.Item.BLOCK, this.worldPosition.relative(dir), dir.getOpposite());
             if (handler != null) {
                 ResourceHandlerUtil.moveStacking(out, handler, r -> true, EJECT_BATCH, null);
             }
@@ -514,8 +514,8 @@ public class ChiselingMachineBlockEntity extends BlockEntity implements MenuProv
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return saveCustomOnly(registries);
+    public CompoundTag getUpdateTag() { net.minecraft.core.HolderLookup.Provider registries = dev.automatedchiseling.legacy.Regs.access();
+        return saveWithoutMetadata();
     }
 
     @Override
@@ -525,8 +525,8 @@ public class ChiselingMachineBlockEntity extends BlockEntity implements MenuProv
 
     // --- saving -------------------------------------------------------------------------------------------------------
     @Override
-    protected void saveAdditional(net.minecraft.nbt.CompoundTag tag_, net.minecraft.core.HolderLookup.Provider registries_) { ValueOutput output = new ValueOutput(tag_, registries_);
-        super.saveAdditional(output.tag(), output.lookup());
+    protected void saveAdditional(net.minecraft.nbt.CompoundTag tag_) { net.minecraft.core.HolderLookup.Provider registries_ = dev.automatedchiseling.legacy.Regs.access(); ValueOutput output = new ValueOutput(tag_, registries_);
+        super.saveAdditional(output.tag());
         this.energy.serialize(output.child("energy"));
         this.inventory.serialize(output.child("items"));
         output.putInt("redstone", this.redstoneMode.ordinal());
@@ -553,8 +553,8 @@ public class ChiselingMachineBlockEntity extends BlockEntity implements MenuProv
     }
 
     @Override
-    protected void loadAdditional(net.minecraft.nbt.CompoundTag tag_, net.minecraft.core.HolderLookup.Provider registries_) { ValueInput input = new ValueInput(tag_, registries_);
-        super.loadAdditional(input.tag(), input.lookup());
+    public void load(net.minecraft.nbt.CompoundTag tag_) { net.minecraft.core.HolderLookup.Provider registries_ = dev.automatedchiseling.legacy.Regs.access(); ValueInput input = new ValueInput(tag_, registries_);
+        super.load(input.tag());
         this.energy.deserialize(input.childOrEmpty("energy"));
         this.inventory.deserialize(input.childOrEmpty("items"));
         this.redstoneMode = RedstoneMode.byId(input.getIntOr("redstone", 0));

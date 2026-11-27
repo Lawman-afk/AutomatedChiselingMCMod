@@ -1,3 +1,1 @@
-# Files edited by hand on this branch (port.py keeps them as they are; --sync merges main's changes into them).
-src/main/java/dev/automatedchiseling/client/DevRuns.java
-src/main/java/dev/automatedchiseling/gametest/GameTestRegistration.java
+# Files of the 1.21.1 build edited by hand here (port.py keeps them; --sync merges the 1.21.1 build's changes into them).

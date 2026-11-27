@@ -16,7 +16,7 @@ public record Group(String key, String source, List<Item> members, boolean oneWa
 
     /** Whether {@code item} can be put in to make something of this group. */
     public boolean takes(Item item) {
-        return this.oneWay ? !this.members.isEmpty() && this.members.getFirst() == item : this.members.contains(item);
+        return this.oneWay ? !this.members.isEmpty() && dev.automatedchiseling.legacy.J21.first(this.members) == item : this.members.contains(item);
     }
 
     /** Whether {@code from} can be made into {@code to} here. */
@@ -26,6 +26,6 @@ public record Group(String key, String source, List<Item> members, boolean oneWa
 
     /** The block a list shows this group by. */
     public Item icon() {
-        return this.members.getFirst();
+        return dev.automatedchiseling.legacy.J21.first(this.members);
     }
 }

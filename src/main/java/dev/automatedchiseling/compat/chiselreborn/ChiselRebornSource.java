@@ -24,7 +24,7 @@ import net.minecraft.world.item.ItemStack;
  * its mod id).
  */
 public final class ChiselRebornSource implements VariantSource {
-    private static final ResourceLocation CHISEL = ResourceLocation.fromNamespaceAndPath("chisel", "chisel");
+    private static final ResourceLocation CHISEL = new ResourceLocation("chisel", "chisel");
 
     @Override
     public String id() {

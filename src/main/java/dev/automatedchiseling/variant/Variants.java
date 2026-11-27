@@ -107,7 +107,7 @@ public final class Variants {
                 if (g.members().size() < 2 || this.byKey.putIfAbsent(g.key(), g) != null) {
                     continue;
                 }
-                for (Item item : g.oneWay() ? List.of(g.members().getFirst()) : g.members()) {
+                for (Item item : g.oneWay() ? List.of(dev.automatedchiseling.legacy.J21.first(g.members())) : g.members()) {
                     this.byInput.computeIfAbsent(item, k -> new ArrayList<>()).add(g);
                 }
             }

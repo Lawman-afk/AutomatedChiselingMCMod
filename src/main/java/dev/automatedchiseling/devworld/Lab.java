@@ -48,10 +48,10 @@ import net.minecraft.world.level.levelgen.flat.FlatLayerInfo;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.TickEvent;
 
 /**
  * Development aid, left out of the released jar (build.gradle; found by its annotation): the world the user tests in.
@@ -84,7 +84,7 @@ public final class Lab {
     private Lab() {}
 
     @SubscribeEvent
-    public static void tick(ClientTickEvent.Post event) {
+    public static void tick(net.minecraftforge.event.TickEvent.ClientTickEvent event) { if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) return;
         if (!ENABLED) {
             return;
         }
@@ -101,8 +101,7 @@ public final class Lab {
             try {
                 var settings = new LevelSettings("Chisel Lab", GameType.CREATIVE, false, net.minecraft.world.Difficulty.NORMAL, true,
                         new net.minecraft.world.level.GameRules(), WorldDataConfiguration.DEFAULT);
-                mc.createWorldOpenFlows().createFreshLevel(fresh(mc, "chisel_lab"), settings, new WorldOptions(0L, false, false), Lab::flat,
-                        mc.screen);
+                mc.createWorldOpenFlows().createFreshLevel(fresh(mc, "chisel_lab"), settings, new WorldOptions(0L, false, false), Lab::flat);
             } catch (IOException e) {
                 AutomatedChiseling.LOGGER.error("Lab: could not make a world", e);
             }
@@ -134,7 +133,7 @@ public final class Lab {
         int step = t / EACH;
         if (step > 1 && step - 2 < views.size()) {
             View v = views.get(step - 2);
-            if (v.name().startsWith("screen") && !v.name().equals("screen_config") && !v.name().equals("screen_ahead") && mc.screen instanceof ChiselingMachineScreen s) {
+            if (v.name().startsWith("screen") && !v.name().equals("screen_config") && !v.name().equals("screen_ahead") && ((Object) mc.screen) instanceof ChiselingMachineScreen s) {
                 check(s.cellsShown() > 0, "the " + v.name() + " picture's grid shows blocks (" + s.cellsShown() + ")");
             }
             Screenshot.grab(mc.gameDirectory, "lab_" + v.name() + ".png", mc.getMainRenderTarget(),
@@ -143,7 +142,7 @@ public final class Lab {
         if (step - 1 < views.size()) {
             View v = views.get(step - 1);
             server.execute(() -> {
-                ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = dev.automatedchiseling.legacy.J21.first(server.getPlayerList().getPlayers());
                 p.closeContainer();
                 p.teleportTo(server.overworld(), v.eye().x, v.eye().y - 1.62, v.eye().z, v.yaw(), v.pitch());
             });
@@ -152,7 +151,7 @@ public final class Lab {
         }
         if (step - 1 == views.size()) {
             server.execute(() -> {
-                ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = dev.automatedchiseling.legacy.J21.first(server.getPlayerList().getPlayers());
                 p.closeContainer();
                 finish(server.overworld());
                 p.teleportTo(server.overworld(), 0.5, ground, 0.5, 0f, 10f);
@@ -168,7 +167,7 @@ public final class Lab {
     /** The checks' results in the log. */
     private static void finish(ServerLevel level) {
         int bricks = 0;
-        if (level.getBlockEntity(new BlockPos(LINE.getX(), ground, LINE.getZ() + 1)) instanceof ChestBlockEntity chest) {
+        if (((Object) level.getBlockEntity(new BlockPos(LINE.getX(), ground, LINE.getZ() + 1))) instanceof ChestBlockEntity chest) {
             for (int i = 0; i < chest.getContainerSize(); i++) {
                 bricks += chest.getItem(i).is(Items.STONE_BRICKS) ? chest.getItem(i).getCount() : 0;
             }
@@ -176,7 +175,7 @@ public final class Lab {
         check(bricks > 0, "the hopper line chiseled stone into stone bricks in the chest (" + bricks + ")");
         if (rechiseledWork != null) {
             int made = 0;
-            if (level.getBlockEntity(rechiseledWork) instanceof ChiselingMachineBlockEntity w && rechiseledTarget != null) {
+            if (((Object) level.getBlockEntity(rechiseledWork)) instanceof ChiselingMachineBlockEntity w && rechiseledTarget != null) {
                 for (int slot : new int[] {ChiselingMachineBlockEntity.OUTPUT_A, ChiselingMachineBlockEntity.OUTPUT_B}) {
                     made += w.inventory().getItem(slot).is(rechiseledTarget) ? w.inventory().getItem(slot).getCount() : 0;
                 }
@@ -223,7 +222,7 @@ public final class Lab {
         a.changeSides(SideConfig::toggleAutoEject);
         set(level, line.getX(), y + 1, line.getZ(), Blocks.HOPPER.defaultBlockState().setValue(HopperBlock.FACING, Direction.DOWN));
         set(level, line.getX(), y + 2, line.getZ(), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH));
-        if (level.getBlockEntity(line.above(2)) instanceof ChestBlockEntity chest) {
+        if (((Object) level.getBlockEntity(line.above(2))) instanceof ChestBlockEntity chest) {
             for (int i = 0; i < 9; i++) {
                 chest.setItem(i, new ItemStack(Items.STONE, 64));
             }
@@ -243,11 +242,11 @@ public final class Lab {
         // With Rechiseled: a machine with its chisel, andesite in the input, no choice yet.
         BlockPos rechiseled = new BlockPos(AHEAD.getX() + 5, y, AHEAD.getZ());
         boolean withRechiseled = net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(
-                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("rechiseled", "chisel"));
+                new net.minecraft.resources.ResourceLocation("rechiseled", "chisel"));
         if (withRechiseled) {
             ChiselingMachineBlockEntity r = machine(level, rechiseled);
             r.inventory().setItem(1, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
-                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("rechiseled", "chisel"))));
+                    new net.minecraft.resources.ResourceLocation("rechiseled", "chisel"))));
             r.inventory().setItem(ChiselingMachineBlockEntity.INPUT, new ItemStack(Items.ANDESITE, 64));
             sign(level, rechiseled.getX(), y, rechiseled.getZ() - 2, "Rechiseled:", "its chisel in the", "tool row; andesite", "waits for a choice");
             // And one at work: its first andesite variant chosen, a stack of andesite in (the check in finish).
@@ -256,7 +255,7 @@ public final class Lab {
             w.inventory().setItem(1, r.inventory().getItem(1).copy());
             var groups = dev.automatedchiseling.variant.Variants.server().groupsFor(Items.ANDESITE, List.of("rechiseled"));
             if (!groups.isEmpty()) {
-                var g = groups.getFirst();
+                var g = dev.automatedchiseling.legacy.J21.first(groups);
                 rechiseledTarget = g.members().stream().filter(i -> i != Items.ANDESITE
                         && !net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(i).getPath().matches(".*(slab|stairs).*")).findFirst().orElse(null);
                 if (rechiseledTarget != null) {
@@ -269,10 +268,10 @@ public final class Lab {
         }
 
         // With AE2: a working ME network, its pattern provider against a machine with no choices of its own.
-        withAe2 = net.neoforged.fml.ModList.get().isLoaded("ae2");
+        withAe2 = net.minecraftforge.fml.ModList.get().isLoaded("ae2");
         BlockPos ae2At = new BlockPos(0, y, 12);
         if (withAe2) {
-            BlockPos at = Ae2Lab.build(level, ae2At, level.getServer().getPlayerList().getPlayers().getFirst());
+            BlockPos at = Ae2Lab.build(level, ae2At, dev.automatedchiseling.legacy.J21.first(level.getServer().getPlayerList().getPlayers()));
             machine(level, at);
             // (seen from the north, east is on the left: the first sign the further west)
             sign(level, ae2At.getX() + 4, y, ae2At.getZ() - 2, "AE2: the terminal", "asks for stone", "bricks or slabs;", "the provider's two");
@@ -330,13 +329,13 @@ public final class Lab {
         MinecraftServer server = mc.getSingleplayerServer();
         server.execute(() -> {
             ServerLevel level = server.overworld();
-            if (level.getBlockEntity(at) instanceof ChiselingMachineBlockEntity m) {
+            if (((Object) level.getBlockEntity(at)) instanceof ChiselingMachineBlockEntity m) {
                 if (input != null) {
                     // (no choice for it yet: the picture shows the screen asking for one)
                     m.choose("stonecutter:" + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(input.getItem()), null);
                     m.inventory().setItem(ChiselingMachineBlockEntity.INPUT, input);
                 }
-                server.getPlayerList().getPlayers().getFirst().openMenu(m, at);
+                net.minecraftforge.network.NetworkHooks.openScreen((net.minecraft.server.level.ServerPlayer) dev.automatedchiseling.legacy.J21.first(server.getPlayerList().getPlayers()), m, at);
             }
         });
     }
@@ -349,7 +348,7 @@ public final class Lab {
     private static void sign(ServerLevel level, int x, int y, int z, String... lines) {
         BlockPos at = new BlockPos(x, y, z);
         level.setBlock(at, Blocks.OAK_SIGN.defaultBlockState().setValue(StandingSignBlock.ROTATION, 8), 3);
-        if (level.getBlockEntity(at) instanceof SignBlockEntity sign) {
+        if (((Object) level.getBlockEntity(at)) instanceof SignBlockEntity sign) {
             SignText text = sign.getText(true);
             for (int i = 0; i < Math.min(4, lines.length); i++) {
                 text = text.setMessage(i, Component.literal(lines[i]));

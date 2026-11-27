@@ -2,7 +2,6 @@ package dev.automatedchiseling.gametest;
 
 import java.util.List;
 
-import appeng.api.AECapabilities;
 import appeng.api.crafting.IPatternDetails;
 import appeng.api.implementations.blockentities.ICraftingMachine;
 import appeng.api.stacks.AEItemKey;
@@ -63,8 +62,8 @@ final class Ae2Tests {
             }
 
             @Override
-            public List<GenericStack> getOutputs() {
-                return List.of(new GenericStack(AEItemKey.of(out), made));
+            public GenericStack[] getOutputs() {
+                return new GenericStack[] {new GenericStack(AEItemKey.of(out), made)};
             }
         };
     }
@@ -87,7 +86,7 @@ final class Ae2Tests {
         ACGameTests.test("ae2_two_patterns_on_one_machine", 60, h -> {
             ChiselingMachineBlockEntity m = ACGameTests.machine(h, null);           // no choices: the patterns say what to make
             h.setBlock(AT.west(), Blocks.CHEST);                                       // where the provider would be
-            ICraftingMachine cm = h.getLevel().getCapability(AECapabilities.CRAFTING_MACHINE, h.absolutePos(AT), Direction.WEST);
+            ICraftingMachine cm = h.getLevel().getBlockEntity(h.absolutePos(AT)).getCapability(appeng.capabilities.Capabilities.CRAFTING_MACHINE, Direction.WEST).orElse(null);
             h.assertTrue(cm != null && cm.acceptsPlans(), "the machine is an AE2 crafting machine that takes plans");
             h.assertTrue(!cm.pushPattern(pattern(Items.STONE, 64, Items.GRANITE, 64), inputs(Items.STONE, 64), Direction.WEST),
                     "a pattern no tool can make is turned down");

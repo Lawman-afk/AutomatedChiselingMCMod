@@ -29,7 +29,7 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
+import dev.automatedchiseling.legacy.net.PacketDistributor;
 
 /**
  * The machine's screen (DESIGN.md §4, §5), in Minecraft's own container style: the energy bar, the input, the arrow and
@@ -42,7 +42,7 @@ public class ChiselingMachineScreen extends AbstractContainerScreen<ChiselingMac
     @Override
     protected void renderBg(net.minecraft.client.gui.GuiGraphics gg_, float partial_, int mouseX_, int mouseY_) {}
 
-    static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(AutomatedChiseling.MODID, "textures/gui/chiseler.png");
+    static final ResourceLocation TEXTURE = new ResourceLocation(AutomatedChiseling.MODID, "textures/gui/chiseler.png");
     private static final NumberFormat NUM = NumberFormat.getIntegerInstance(Locale.ROOT);
     private static final String KEY = AutomatedChiseling.MODID + ".screen.";
     /** Minecraft's container text colours. */
@@ -59,11 +59,11 @@ public class ChiselingMachineScreen extends AbstractContainerScreen<ChiselingMac
     private static final int ENERGY_FILL_U = 180, ENERGY_FILL_V = 0, POWER_U = 192, POWER_V = 0, POWER_S = 16, THUMB_W = 12, THUMB_H = 15;
     private static final int ARROW_FILL_U = 192, ARROW_FILL_V = 18, TILE_U = 180, TILE_V = 92;
     // Vanilla's own sprites: the stonecutter's scroll bar, the button.
-    private static final ResourceLocation SCROLLER = ResourceLocation.withDefaultNamespace("container/stonecutter/scroller");
-    private static final ResourceLocation SCROLLER_OFF = ResourceLocation.withDefaultNamespace("container/stonecutter/scroller_disabled");
-    static final ResourceLocation BUTTON = ResourceLocation.withDefaultNamespace("widget/button");
-    static final ResourceLocation BUTTON_OVER = ResourceLocation.withDefaultNamespace("widget/button_highlighted");
-    static final ResourceLocation BUTTON_DOWN = ResourceLocation.withDefaultNamespace("widget/button_disabled");
+    private static final ResourceLocation SCROLLER = new ResourceLocation("container/stonecutter/scroller");
+    private static final ResourceLocation SCROLLER_OFF = new ResourceLocation("container/stonecutter/scroller_disabled");
+    static final ResourceLocation BUTTON = new ResourceLocation("widget/button");
+    static final ResourceLocation BUTTON_OVER = new ResourceLocation("widget/button_highlighted");
+    static final ResourceLocation BUTTON_DOWN = new ResourceLocation("widget/button_disabled");
 
     /** One tile of the grid: a variant of a group. */
     private record Cell(Group group, Item item) {}
@@ -97,7 +97,7 @@ public class ChiselingMachineScreen extends AbstractContainerScreen<ChiselingMac
         this.search.setBordered(false);
         this.search.setMaxLength(50);
         this.search.setTextColor(TEXT_LIGHT);
-        this.search.setHint(Component.translatable(KEY + "search").withColor(TEXT_HINT));
+        this.search.setHint(Component.translatable(KEY + "search").withStyle(s_ -> s_.withColor(TEXT_HINT)));
         this.search.setValue(this.query);
         this.search.setResponder(s -> {
             this.query = s;
@@ -130,7 +130,7 @@ public class ChiselingMachineScreen extends AbstractContainerScreen<ChiselingMac
             for (Group g : Variants.client().groupsFor(this.shown, active())) {
                 List<Cell> row = new ArrayList<>();
                 for (Item item : g.members()) {
-                    if (g.oneWay() && item == g.members().getFirst() || !matches(item)) {
+                    if (g.oneWay() && item == dev.automatedchiseling.legacy.J21.first(g.members()) || !matches(item)) {
                         continue;                         // a one-way group's input isn't something to choose
                     }
                     row.add(new Cell(g, item));
@@ -179,9 +179,8 @@ public class ChiselingMachineScreen extends AbstractContainerScreen<ChiselingMac
     }
 
     // --- drawing ------------------------------------------------------------------------------------------------------
-    @Override
     public void renderBackground(net.minecraft.client.gui.GuiGraphics gg_, int mouseX, int mouseY, float partial) { GuiGraphicsExtractor g = new GuiGraphicsExtractor(gg_);
-        super.renderBackground(g.unwrap(), mouseX, mouseY, partial);
+        super.renderBackground(g.unwrap());
         layoutCells();
         int x = this.leftPos, y = this.topPos;
         g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0, 0, W, H, 256, 256);
@@ -266,6 +265,7 @@ public class ChiselingMachineScreen extends AbstractContainerScreen<ChiselingMac
 
     @Override
     public void render(net.minecraft.client.gui.GuiGraphics gg_, int mouseX, int mouseY, float partial) { GuiGraphicsExtractor g = new GuiGraphicsExtractor(gg_);
+        this.renderBackground(g.unwrap(), mouseX, mouseY, partial);   // (1.20.1's Screen.render draws no background)
         super.render(g.unwrap(), mouseX, mouseY, partial);
         this.sideTab.render(g, this.font, this.leftPos, this.topPos, this.imageWidth, mouseX, mouseY);
         int mx = mouseX - this.leftPos, my = mouseY - this.topPos;
@@ -275,13 +275,13 @@ public class ChiselingMachineScreen extends AbstractContainerScreen<ChiselingMac
             g.setTooltipForNextFrame(Component.translatable(this.menu.status().translationKey()), mouseX, mouseY);
         } else if (in(mx, my, POWER_X, POWER_Y, 18, 18)) {
             g.setTooltipForNextFrame(this.font, List.of(Component.translatable(KEY + (this.menu.enabled() ? "power_on" : "power_off")),
-                    Component.translatable(KEY + "power_hint").withColor(TEXT_HINT)), Optional.empty(), mouseX, mouseY);
+                    Component.translatable(KEY + "power_hint").withStyle(s_ -> s_.withColor(TEXT_HINT))), Optional.empty(), mouseX, mouseY);
         } else {
             Cell cell = cellAt(mouseX, mouseY);
             if (cell != null) {
                 g.setTooltipForNextFrame(this.font, List.of(new ItemStack(cell.item()).getHoverName(),
-                        Component.translatable(KEY + "source." + cell.group().source()).withColor(TEXT_HINT),
-                        Component.translatable(KEY + (chosen(cell) ? "hint_chosen" : "hint_choose")).withColor(TEXT_HINT)), Optional.empty(), mouseX, mouseY);
+                        Component.translatable(KEY + "source." + cell.group().source()).withStyle(s_ -> s_.withColor(TEXT_HINT)),
+                        Component.translatable(KEY + (chosen(cell) ? "hint_chosen" : "hint_choose")).withStyle(s_ -> s_.withColor(TEXT_HINT))), Optional.empty(), mouseX, mouseY);
             }
         }
     }
@@ -339,12 +339,12 @@ public class ChiselingMachineScreen extends AbstractContainerScreen<ChiselingMac
     }
 
     @Override
-    public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+    public boolean mouseScrolled(double x, double y, double scrollY) { double scrollX = 0;
         if (in((int) x - this.leftPos, (int) y - this.topPos, GRID_X, GRID_Y, THUMB_X + THUMB_W - GRID_X, ROWS * TILE_H)) {
             this.scroll = Math.max(0, Math.min(maxScroll(), this.scroll - (int) Math.signum(scrollY)));
             return true;
         }
-        return super.mouseScrolled(x, y, scrollX, scrollY);
+        return super.mouseScrolled(x, y, scrollY);
     }
 
     @Override

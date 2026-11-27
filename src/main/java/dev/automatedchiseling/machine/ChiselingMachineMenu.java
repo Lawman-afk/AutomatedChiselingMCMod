@@ -2,7 +2,7 @@ package dev.automatedchiseling.machine;
 
 import dev.automatedchiseling.registry.ACRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -51,9 +51,9 @@ public class ChiselingMachineMenu extends AbstractContainerMenu {
     }
 
     /** The client's menu: the machine found at the position the server sent. */
-    public static ChiselingMachineMenu client(int containerId, Inventory playerInventory, RegistryFriendlyByteBuf buf) {
+    public static ChiselingMachineMenu client(int containerId, Inventory playerInventory, FriendlyByteBuf buf) {
         BlockPos pos = buf.readBlockPos();
-        if (!(playerInventory.player.level().getBlockEntity(pos) instanceof ChiselingMachineBlockEntity machine)) {
+        if (!(((Object) playerInventory.player.level().getBlockEntity(pos)) instanceof ChiselingMachineBlockEntity machine)) {
             throw new IllegalStateException("No Chiseling Machine at " + pos);
         }
         return new ChiselingMachineMenu(containerId, playerInventory, machine, new SimpleContainerData(ChiselingMachineBlockEntity.DATA_COUNT));
@@ -180,7 +180,7 @@ public class ChiselingMachineMenu extends AbstractContainerMenu {
 
         @Override
         public int getMaxStackSize() {
-            return this.container instanceof MachineInventory inv ? Math.min(super.getMaxStackSize(), inv.slotLimit(getContainerSlot()))
+            return ((Object) this.container) instanceof MachineInventory inv ? Math.min(super.getMaxStackSize(), inv.slotLimit(getContainerSlot()))
                     : super.getMaxStackSize();
         }
     }

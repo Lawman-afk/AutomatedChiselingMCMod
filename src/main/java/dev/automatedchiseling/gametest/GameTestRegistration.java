@@ -8,7 +8,7 @@ import dev.automatedchiseling.AutomatedChiseling;
 import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.world.level.block.Rotation;
-import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.GameTestHolder;
 
 /**
  * Main's GameTests (its {@link ACGameTests} list) as 1.21.1 runs them (this branch's own, manual.txt; Culprit's way): a
@@ -29,8 +29,7 @@ public final class GameTestRegistration {
             if (!chosen.isEmpty() && !chosen.contains(spec.name())) {
                 continue;
             }
-            out.add(new TestFunction("automatedchiseling", spec.name(), spec.structure().toString(), Rotation.NONE, spec.maxTicks(), 0L,
-                    true, false, 1, 1, false, spec.body()));
+            out.add(new TestFunction("automatedchiseling", spec.name(), spec.structure().toString(), spec.maxTicks(), 0L, true, spec.body()));
         }
         return out;
     }

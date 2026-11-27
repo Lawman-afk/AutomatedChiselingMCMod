@@ -27,18 +27,18 @@ import net.minecraft.sounds.SoundEvents;
  * toggles; auto-eject pushes the outputs out of every Output face.
  */
 final class SideConfigTab {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(AutomatedChiseling.MODID, "textures/gui/side_config.png");
+    private static final ResourceLocation TEXTURE = new ResourceLocation(AutomatedChiseling.MODID, "textures/gui/side_config.png");
     // Sprites (mirrored from tools/gui.py's side_config()).
     private static final int TAB_W = 24, TAB_H = 26, PANEL_V = 32, PANEL_W = 118, PANEL_H = 150;
     private static final int GEAR_U = 130, GEAR_V = 0, BOLT_U = 150, BOLT_V = 0;
     /** The check mark, in the window's texture: drawn over vanilla's empty checkbox. */
     private static final int TICK_U = 200, TICK_V = 112;
     // Vanilla's checkbox; the faces are the machine's own block textures.
-    private static final ResourceLocation CHECK = ResourceLocation.withDefaultNamespace("widget/checkbox");
-    private static final ResourceLocation CHECK_OVER = ResourceLocation.withDefaultNamespace("widget/checkbox_highlighted");
-    private static final ResourceLocation FACE_FRONT = ResourceLocation.fromNamespaceAndPath(AutomatedChiseling.MODID, "textures/block/chiseling_machine_front.png");
-    private static final ResourceLocation FACE_SIDE = ResourceLocation.fromNamespaceAndPath(AutomatedChiseling.MODID, "textures/block/chiseling_machine_side.png");
-    private static final ResourceLocation FACE_TOP = ResourceLocation.fromNamespaceAndPath(AutomatedChiseling.MODID, "textures/block/chiseling_machine_top.png");
+    private static final ResourceLocation CHECK = new ResourceLocation("widget/checkbox");
+    private static final ResourceLocation CHECK_OVER = new ResourceLocation("widget/checkbox_highlighted");
+    private static final ResourceLocation FACE_FRONT = new ResourceLocation(AutomatedChiseling.MODID, "textures/block/chiseling_machine_front.png");
+    private static final ResourceLocation FACE_SIDE = new ResourceLocation(AutomatedChiseling.MODID, "textures/block/chiseling_machine_side.png");
+    private static final ResourceLocation FACE_TOP = new ResourceLocation(AutomatedChiseling.MODID, "textures/block/chiseling_machine_top.png");
     /** The redstone modes' icons: ignore it (gunpowder), run with a signal (dust), run without one (the torch, an inverter). */
     private static final net.minecraft.world.item.Item[] RS_ICONS = {net.minecraft.world.item.Items.GUNPOWDER,
             net.minecraft.world.item.Items.REDSTONE, net.minecraft.world.item.Items.REDSTONE_TORCH};
@@ -142,7 +142,7 @@ final class SideConfigTab {
             Component value = selected == Channel.ENERGY ? Component.translatable(KEY + (sides.energy(hf) ? "energy_on" : "energy_off"))
                     : Component.translatable(sides.items(hf).translationKey());
             g.setTooltipForNextFrame(font, List.of(Component.translatable(KEY + "face_mode", Component.translatable(hf.translationKey()), value),
-                    Component.translatable(KEY + (selected == Channel.ITEMS ? "hint_cycle" : "hint_toggle")).withColor(TEXT_DIM)),
+                    Component.translatable(KEY + (selected == Channel.ITEMS ? "hint_cycle" : "hint_toggle")).withStyle(s_ -> s_.withColor(TEXT_DIM))),
                     Optional.empty(), mouseX, mouseY);
         } else if (hoveredMode != null) {
             g.setTooltipForNextFrame(Component.translatable(hoveredMode.translationKey()), mouseX, mouseY);

@@ -4,7 +4,6 @@ import java.util.List;
 
 import org.jspecify.annotations.Nullable;
 
-import appeng.api.AECapabilities;
 import appeng.api.crafting.IPatternDetails;
 import appeng.api.implementations.blockentities.ICraftingMachine;
 import appeng.api.implementations.blockentities.PatternContainerGroup;
@@ -16,8 +15,8 @@ import dev.automatedchiseling.machine.ChiselingMachineBlockEntity;
 import dev.automatedchiseling.registry.ACRegistry;
 import it.unimi.dsi.fastutil.objects.Object2LongMap;
 import net.minecraft.core.Direction;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import dev.automatedchiseling.legacy.RegisterCapabilitiesEvent;
 
 /**
  * AE2's pattern providers (DESIGN.md §6, docs/research/ae2_and_autocrafting.md): the machine as a crafting machine, so a
@@ -31,13 +30,25 @@ public final class Ae2Compat {
     private Ae2Compat() {}
 
     public static void register(IEventBus modBus) {
-        modBus.addListener((RegisterCapabilitiesEvent event) -> event.registerBlockEntity(AECapabilities.CRAFTING_MACHINE,
-                ACRegistry.MACHINE_ENTITY.get(), (be, side) -> machine(be)));
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addGenericListener(net.minecraft.world.level.block.entity.BlockEntity.class,
+                (net.minecraftforge.event.AttachCapabilitiesEvent<net.minecraft.world.level.block.entity.BlockEntity> event) -> {
+                    if (event.getObject() instanceof ChiselingMachineBlockEntity be) {
+                        event.addCapability(new net.minecraft.resources.ResourceLocation(dev.automatedchiseling.AutomatedChiseling.MODID, "ae2_crafting_machine"),
+                                new net.minecraftforge.common.capabilities.ICapabilityProvider() {
+                                    @Override
+                                    public <T> net.minecraftforge.common.util.LazyOptional<T> getCapability(net.minecraftforge.common.capabilities.Capability<T> cap,
+                                            @Nullable Direction side) {
+                                        return appeng.capabilities.Capabilities.CRAFTING_MACHINE.orEmpty(cap,
+                                                net.minecraftforge.common.util.LazyOptional.of(() -> machine(be)));
+                                    }
+                                });
+                    }
+                });
     }
 
     /** The machine's adapter, made once and kept on it (providers ask for it on every push and terminal refresh). */
     private static ICraftingMachine machine(ChiselingMachineBlockEntity be) {
-        if (be.compatAdapter() instanceof Machine m) {
+        if (((Object) be.compatAdapter()) instanceof Machine m) {
             return m;
         }
         Machine m = new Machine(be);
@@ -63,22 +74,22 @@ public final class Ae2Compat {
 
         @Override
         public boolean pushPattern(IPatternDetails pattern, KeyCounter[] inputs, Direction ejectionDirection) {
-            List<GenericStack> outputs = pattern.getOutputs();
-            if (outputs.size() != 1 || !(outputs.getFirst().what() instanceof AEItemKey outKey) || outKey.hasComponents()) {
+            List<GenericStack> outputs = java.util.Arrays.asList(pattern.getOutputs());
+            if (outputs.size() != 1 || !(((Object) dev.automatedchiseling.legacy.J21.first(outputs).what()) instanceof AEItemKey outKey) || outKey.hasTag()) {
                 return false;
             }
             @Nullable AEItemKey inKey = null;
             long inCount = 0;
             for (KeyCounter counter : inputs) {
                 for (Object2LongMap.Entry<AEKey> e : counter) {
-                    if (!(e.getKey() instanceof AEItemKey k) || k.hasComponents() || inKey != null && !inKey.equals(k)) {
+                    if (!(((Object) e.getKey()) instanceof AEItemKey k) || k.hasTag() || inKey != null && !inKey.equals(k)) {
                         return false;                         // one kind of block in, nothing else
                     }
                     inKey = k;
                     inCount += e.getLongValue();
                 }
             }
-            long made = outputs.getFirst().amount();
+            long made = dev.automatedchiseling.legacy.J21.first(outputs).amount();
             if (inKey == null || inCount <= 0 || inCount > MOST || made > MOST * 2) {
                 return false;
             }

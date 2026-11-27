@@ -32,8 +32,8 @@ import net.minecraft.world.item.Items;
  */
 public final class ChiselDataSource implements VariantSource {
     private static final java.util.Set<ResourceLocation> TOOLS = java.util.Set.of(
-            ResourceLocation.fromNamespaceAndPath("buildersdelight", "iron_chisel"),
-            ResourceLocation.fromNamespaceAndPath("architectschisel", "iron_chisel"));
+            new ResourceLocation("buildersdelight", "iron_chisel"),
+            new ResourceLocation("architectschisel", "iron_chisel"));
 
     @Override
     public String id() {
@@ -52,7 +52,7 @@ public final class ChiselDataSource implements VariantSource {
         for (Map.Entry<ResourceLocation, Resource> file : files.entrySet()) {
             try (Reader reader = file.getValue().openAsReader()) {
                 JsonElement json = JsonParser.parseReader(reader);
-                if (!(json instanceof JsonObject object) || !object.has("variants") || !object.get("variants").isJsonArray()) {
+                if (!(((Object) json) instanceof JsonObject object) || !object.has("variants") || !object.get("variants").isJsonArray()) {
                     continue;
                 }
                 Set<Item> members = new LinkedHashSet<>();

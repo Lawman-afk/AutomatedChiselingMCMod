@@ -16,18 +16,18 @@ final class ModTests {
     private ModTests() {}
 
     private static Item item(String namespace, String path) {
-        return BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(namespace, path));
+        return BuiltInRegistries.ITEM.get(new ResourceLocation(namespace, path));
     }
 
     /** Chisel Reborn: its chisel opens its groups; a whole stack of stone becomes another of its stone blocks, one for one. */
     static void chiselReborn() {
-        if (!BuiltInRegistries.ITEM.containsKey(ResourceLocation.fromNamespaceAndPath("chisel", "chisel")) || Variants.source("chisel_reborn") == null) {
+        if (!BuiltInRegistries.ITEM.containsKey(new ResourceLocation("chisel", "chisel")) || Variants.source("chisel_reborn") == null) {
             return;                                            // another of the "chisel" mods
         }
         ACGameTests.test("chisel_reborn_chisels_a_stack", 40, h -> {
             List<Group> groups = Variants.server().groupsFor(Items.STONE, List.of("chisel_reborn"));
             h.assertTrue(!groups.isEmpty(), "stone has a Chisel Reborn group");
-            Group g = groups.getFirst();
+            Group g = dev.automatedchiseling.legacy.J21.first(groups);
             Item target = g.members().stream().filter(i -> i != Items.STONE).findFirst().orElseThrow();
             ChiselingMachineBlockEntity m = ACGameTests.machine(h, null);
             m.inventory().setItem(0, ItemStack.EMPTY);

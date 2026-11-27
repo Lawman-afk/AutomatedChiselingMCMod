@@ -10,19 +10,19 @@ import dev.automatedchiseling.variant.Group;
 import dev.automatedchiseling.variant.Variants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+import dev.automatedchiseling.legacy.net.ByteBufCodecs;
+import dev.automatedchiseling.legacy.net.StreamCodec;
+import dev.automatedchiseling.legacy.net.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.OnDatapackSyncEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.OnDatapackSyncEvent;
+import dev.automatedchiseling.legacy.net.PacketDistributor;
+import dev.automatedchiseling.legacy.net.RegisterPayloadHandlersEvent;
+import dev.automatedchiseling.legacy.net.IPayloadContext;
 
 /**
  * The two packets: the server's groups to each client (on joining and after each reload: the picker draws from them),
@@ -41,22 +41,23 @@ public final class ACNetwork {
             registrar.playToClient(Groups.TYPE, Groups.CODEC, Groups::handle);
             registrar.playToServer(Choose.TYPE, Choose.CODEC, Choose::handle);
         });
-        NeoForge.EVENT_BUS.addListener((OnDatapackSyncEvent event) -> {
+        MinecraftForge.EVENT_BUS.addListener((OnDatapackSyncEvent event) -> {
             if (event.getPlayer() == null) {
                 Variants.rebuild(event.getPlayerList().getServer());           // a reload: the groups may have changed
             }
             Groups packet = Groups.of(Variants.server());
-            event.getRelevantPlayers().forEach(p -> PacketDistributor.sendToPlayer(p, packet));
+            (event.getPlayer() != null ? java.util.List.of(event.getPlayer()) : event.getPlayerList().getPlayers())
+                    .forEach(p -> PacketDistributor.sendToPlayer(p, packet));
         });
     }
 
     private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> payloadType(String name) {
-        return new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(AutomatedChiseling.MODID, name));
+        return new CustomPacketPayload.Type<>(new ResourceLocation(AutomatedChiseling.MODID, name));
     }
 
     /** One group on the wire. */
     public record GroupData(String key, String source, List<Item> members, boolean oneWay) {
-        public static final StreamCodec<RegistryFriendlyByteBuf, GroupData> CODEC = StreamCodec.composite(
+        public static final StreamCodec<FriendlyByteBuf, GroupData> CODEC = StreamCodec.composite(
                 ByteBufCodecs.STRING_UTF8, GroupData::key, ByteBufCodecs.STRING_UTF8, GroupData::source,
                 ByteBufCodecs.registry(Registries.ITEM).apply(ByteBufCodecs.list()), GroupData::members, ByteBufCodecs.BOOL, GroupData::oneWay,
                 GroupData::new);
@@ -65,7 +66,7 @@ public final class ACNetwork {
     /** Every group the server has, for the picker. */
     public record Groups(List<GroupData> groups) implements CustomPacketPayload {
         public static final Type<Groups> TYPE = payloadType("groups");
-        public static final StreamCodec<RegistryFriendlyByteBuf, Groups> CODEC = GroupData.CODEC.apply(ByteBufCodecs.list())
+        public static final StreamCodec<FriendlyByteBuf, Groups> CODEC = GroupData.CODEC.apply(ByteBufCodecs.list())
                 .map(Groups::new, Groups::groups);
 
         static Groups of(Variants.Catalog catalog) {
@@ -93,8 +94,8 @@ public final class ACNetwork {
     /** A choice from the picker: {@code item} for group {@code group} of the machine at {@code pos}, or none to clear it. */
     public record Choose(BlockPos pos, String group, Optional<Item> item) implements CustomPacketPayload {
         public static final Type<Choose> TYPE = payloadType("choose");
-        public static final StreamCodec<RegistryFriendlyByteBuf, Choose> CODEC = StreamCodec.composite(
-                BlockPos.STREAM_CODEC, Choose::pos, ByteBufCodecs.STRING_UTF8, Choose::group,
+        public static final StreamCodec<FriendlyByteBuf, Choose> CODEC = StreamCodec.composite(
+                dev.automatedchiseling.legacy.net.Codecs.BLOCK_POS, Choose::pos, ByteBufCodecs.STRING_UTF8, Choose::group,
                 ByteBufCodecs.optional(ByteBufCodecs.registry(Registries.ITEM)), Choose::item, Choose::new);
 
         @Override
@@ -103,8 +104,8 @@ public final class ACNetwork {
         }
 
         static void handle(Choose p, IPayloadContext context) {
-            if (!(context.player() instanceof ServerPlayer player) || player.position().distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(p.pos())) > REACH * REACH
-                    || !(player.level().getBlockEntity(p.pos()) instanceof ChiselingMachineBlockEntity machine)) {
+            if (!(((Object) context.player()) instanceof ServerPlayer player) || player.position().distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(p.pos())) > REACH * REACH
+                    || !(((Object) player.level().getBlockEntity(p.pos())) instanceof ChiselingMachineBlockEntity machine)) {
                 return;
             }
             Group group = Variants.server().group(p.group());

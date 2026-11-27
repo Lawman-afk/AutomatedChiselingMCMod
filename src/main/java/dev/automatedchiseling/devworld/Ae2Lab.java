@@ -47,12 +47,12 @@ final class Ae2Lab {
     private Ae2Lab() {}
 
     private static Block block(String path) {
-        return BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("ae2", path));
+        return BuiltInRegistries.BLOCK.get(new ResourceLocation("ae2", path));
     }
 
     @SuppressWarnings("unchecked")
     private static IPartItem<?> part(String path) {
-        return (IPartItem<?>) BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("ae2", path));
+        return (IPartItem<?>) BuiltInRegistries.ITEM.get(new ResourceLocation("ae2", path));
     }
 
     /**
@@ -70,14 +70,14 @@ final class Ae2Lab {
         PartHelper.setPart(level, cable, Direction.UP, player, part("storage_bus"));
         chest = cable.above();
         level.setBlock(chest, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH), 3);
-        if (level.getBlockEntity(chest) instanceof ChestBlockEntity c) {
+        if (((Object) level.getBlockEntity(chest)) instanceof ChestBlockEntity c) {
             for (int i = 0; i < 6; i++) {
                 c.setItem(i, new ItemStack(Items.STONE, 64));
             }
         }
         BlockPos provider = cable.east();
         level.setBlock(provider, block("pattern_provider").defaultBlockState(), 3);
-        if (level.getBlockEntity(provider) instanceof PatternProviderLogicHost host) {
+        if (((Object) level.getBlockEntity(provider)) instanceof PatternProviderLogicHost host) {
             var patterns = host.getLogic().getPatternInv();
             patterns.setItemDirect(0, encode(Items.STONE, 64, Items.STONE_BRICKS, 64));
             patterns.setItemDirect(1, encode(Items.STONE, 32, Items.STONE_SLAB, 64));
@@ -87,8 +87,8 @@ final class Ae2Lab {
     }
 
     private static ItemStack encode(Item in, int count, Item out, int made) {
-        return PatternDetailsHelper.encodeProcessingPattern(List.of(new GenericStack(AEItemKey.of(in), count)),
-                List.of(new GenericStack(AEItemKey.of(out), made)));
+        return PatternDetailsHelper.encodeProcessingPattern(new GenericStack[] {new GenericStack(AEItemKey.of(in), count)},
+                new GenericStack[] {new GenericStack(AEItemKey.of(out), made)});
     }
 
     /** A node on the network, as a terminal's: the planner works for a requester that has one. */

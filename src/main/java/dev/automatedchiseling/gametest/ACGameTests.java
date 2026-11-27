@@ -29,7 +29,7 @@ import dev.automatedchiseling.port.transfer.transaction.Transaction;
  * needed): each chisel mod's own tests come with its source. Run with {@code gradlew runGameTestServer}.
  */
 public final class ACGameTests {
-    static final ResourceLocation FLOOR = ResourceLocation.fromNamespaceAndPath(AutomatedChiseling.MODID, "gametest/floor_16");
+    static final ResourceLocation FLOOR = new ResourceLocation(AutomatedChiseling.MODID, "gametest/floor_16");
     /** Stone's stonecutter group: stone bricks one for one, stone slabs two for one. */
     static final String STONE = "stonecutter:minecraft:stone";
     private static final BlockPos AT = new BlockPos(4, 1, 4);
@@ -42,7 +42,7 @@ public final class ACGameTests {
         test("stonecutter_groups", 20, h -> {
             Group g = Variants.server().group(STONE);
             h.assertTrue(g != null, "stone has a stonecutter group");
-            h.assertTrue(g.oneWay() && g.members().getFirst() == Items.STONE, "it is one way, from stone");
+            h.assertTrue(g.oneWay() && dev.automatedchiseling.legacy.J21.first(g.members()) == Items.STONE, "it is one way, from stone");
             h.assertTrue(g.members().contains(Items.STONE_BRICKS) && g.members().contains(Items.STONE_SLAB), "it makes stone bricks and slabs");
             h.succeed();
         });
@@ -200,7 +200,7 @@ public final class ACGameTests {
         });
 
         // (Rechiseled's own check is in the Lab: Rechiseled loads no recipes in the GameTest server.)
-        if (net.neoforged.fml.ModList.get().isLoaded("chisel")) {
+        if (net.minecraftforge.fml.ModList.get().isLoaded("chisel")) {
             ModTests.chiselReborn();
             if (Variants.source("chisel3") != null) {
                 ModTests.chisel3();
@@ -209,28 +209,28 @@ public final class ACGameTests {
                 ModTests.chiselModern();
             }
         }
-        if (net.neoforged.fml.ModList.get().isLoaded("nemos_woodcutter")) {
+        if (net.minecraftforge.fml.ModList.get().isLoaded("nemos_woodcutter")) {
             ModTests.nemos();
         }
-        if (net.neoforged.fml.ModList.get().isLoaded("sawmill")) {
+        if (net.minecraftforge.fml.ModList.get().isLoaded("sawmill")) {
             ModTests.saws("sawmill_saws_a_stack", "sawmill", "sawmill", "sawmill");
         }
-        if (net.neoforged.fml.ModList.get().isLoaded("corail_woodcutter")) {
+        if (net.minecraftforge.fml.ModList.get().isLoaded("corail_woodcutter")) {
             ModTests.saws("corail_woodcutter_saws_a_stack", "corail_woodcutter", "corail_woodcutter", "oak_woodcutter");
         }
-        if (net.neoforged.fml.ModList.get().isLoaded("woodworks")) {
+        if (net.minecraftforge.fml.ModList.get().isLoaded("woodworks")) {
             ModTests.saws("woodworks_saws_a_stack", "woodworks", "woodworks", "sawmill");
         }
-        if (net.neoforged.fml.ModList.get().isLoaded("chipped")) {
+        if (net.minecraftforge.fml.ModList.get().isLoaded("chipped")) {
             ModTests.firstGroup("chipped_chisels_a_stack", "chipped", "chipped", "mason_table");
         }
-        if (net.neoforged.fml.ModList.get().isLoaded("buildersdelight")) {
+        if (net.minecraftforge.fml.ModList.get().isLoaded("buildersdelight")) {
             ModTests.firstGroup("builders_delight_chisels_a_stack", "chiseldata", "buildersdelight", "iron_chisel");
         }
-        if (net.neoforged.fml.ModList.get().isLoaded("architectschisel")) {
+        if (net.minecraftforge.fml.ModList.get().isLoaded("architectschisel")) {
             ModTests.firstGroup("architects_chisel_chisels_a_stack", "chiseldata", "architectschisel", "iron_chisel");
         }
-        if (net.neoforged.fml.ModList.get().isLoaded("ae2")) {
+        if (net.minecraftforge.fml.ModList.get().isLoaded("ae2")) {
             Ae2Tests.register();
         }
 

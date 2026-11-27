@@ -11,15 +11,15 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.material.MapColor;
-import net.neoforged.bus.api.IEventBus;
+import net.minecraftforge.eventbus.api.IEventBus;
 import dev.automatedchiseling.port.transfer.Capabilities;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
-import net.neoforged.neoforge.registries.DeferredBlock;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredItem;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import dev.automatedchiseling.legacy.RegisterCapabilitiesEvent;
+import net.minecraftforge.common.extensions.IForgeMenuType;
+import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
+import dev.automatedchiseling.legacy.DeferredBlock;
+import dev.automatedchiseling.legacy.DeferredHolder;
+import dev.automatedchiseling.legacy.DeferredItem;
+import dev.automatedchiseling.legacy.DeferredRegister;
 
 /** Everything the mod adds: one block, its item, its block entity and its menu. */
 public final class ACRegistry {
@@ -34,7 +34,7 @@ public final class ACRegistry {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ChiselingMachineBlockEntity>> MACHINE_ENTITY =
             BLOCK_ENTITIES.register("chiseling_machine", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(ChiselingMachineBlockEntity::new, MACHINE.get()).build(null));
     public static final DeferredHolder<MenuType<?>, MenuType<ChiselingMachineMenu>> MACHINE_MENU =
-            MENUS.register("chiseling_machine", () -> IMenuTypeExtension.create(ChiselingMachineMenu::client));
+            MENUS.register("chiseling_machine", () -> IForgeMenuType.create(ChiselingMachineMenu::client));
 
     private ACRegistry() {}
 

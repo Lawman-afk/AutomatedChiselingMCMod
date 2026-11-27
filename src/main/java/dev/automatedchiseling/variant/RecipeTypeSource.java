@@ -19,8 +19,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.SingleRecipeInput;
+import dev.automatedchiseling.legacy.recipe.RecipeHolder;
+import dev.automatedchiseling.legacy.recipe.SingleRecipeInput;
 
 /**
  * A workstation whose recipes take one kind of item and give one stack, one way: the stonecutter, and the woodcutters and
@@ -55,12 +55,12 @@ public final class RecipeTypeSource implements VariantSource {
     }
 
     private static ResourceLocation id(String namespace, String path) {
-        return ResourceLocation.fromNamespaceAndPath(namespace, path);
+        return new ResourceLocation(namespace, path);
     }
 
     /** The vanilla stonecutter: its own recipes and every mod's stonecutting recipes. */
     public static RecipeTypeSource stonecutter() {
-        return new RecipeTypeSource("stonecutter", ResourceLocation.withDefaultNamespace("stonecutting"), ids(BuiltInRegistries.ITEM.getKey(Items.STONECUTTER)));
+        return new RecipeTypeSource("stonecutter", new ResourceLocation("stonecutting"), ids(BuiltInRegistries.ITEM.getKey(Items.STONECUTTER)));
     }
 
     /** The woodcutter workstations (DESIGN.md §2, "Woodcutter workstations are covered too"). */
@@ -86,7 +86,7 @@ public final class RecipeTypeSource implements VariantSource {
     public List<Group> build(MinecraftServer server) {
         this.ratios.clear();
         Map<Item, LinkedHashMap<Item, int[]>> byInput = new LinkedHashMap<>();
-        for (RecipeHolder<?> holder : server.getRecipeManager().getRecipes()) {
+        for (RecipeHolder<?> holder : dev.automatedchiseling.legacy.recipe.Recipes.everything(server.getRecipeManager())) {
             Recipe<?> recipe = holder.value();
             if (!this.recipeType.equals(BuiltInRegistries.RECIPE_TYPE.getKey(recipe.getType()))) {
                 continue;
@@ -96,9 +96,9 @@ public final class RecipeTypeSource implements VariantSource {
                 continue;
             }
             int in = inputCount(recipe);
-            java.util.Arrays.stream(ingredients.getFirst().getItems()).map(ItemStack::getItem).distinct().forEach(input -> {
+            java.util.Arrays.stream(dev.automatedchiseling.legacy.J21.first(ingredients).getItems()).map(ItemStack::getItem).distinct().forEach(input -> {
                 ItemStack made = result(recipe, input, server.registryAccess());
-                if (!made.isEmpty() && made.getItem() != input && made.getComponentsPatch().isEmpty()) {
+                if (!made.isEmpty() && made.getItem() != input && dev.automatedchiseling.legacy.component.DataComponentPatch.of(made).isEmpty()) {
                     // The best rate if two recipes make the same thing.
                     byInput.computeIfAbsent(input, k -> new LinkedHashMap<>()).merge(made.getItem(), new int[] {in, made.getCount()},
                             (a, b) -> (long) b[1] * a[0] > (long) a[1] * b[0] ? b : a);
@@ -144,7 +144,7 @@ public final class RecipeTypeSource implements VariantSource {
 
     /** What a recipe makes from {@code input}; empty if it can't say (a recipe that wants another kind of input). */
     @SuppressWarnings("unchecked")
-    private static ItemStack result(Recipe<?> recipe, Item input, net.minecraft.core.HolderLookup.Provider registries) {
+    private static ItemStack result(Recipe<?> recipe, Item input, net.minecraft.core.RegistryAccess registries) {
         try {
             return ((Recipe<SingleRecipeInput>) recipe).assemble(new SingleRecipeInput(new ItemStack(input, 64)), registries);
         } catch (RuntimeException e) {

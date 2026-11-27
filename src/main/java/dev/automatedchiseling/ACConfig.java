@@ -1,6 +1,6 @@
 package dev.automatedchiseling;
 
-import net.neoforged.neoforge.common.ModConfigSpec;
+import net.minecraftforge.common.ForgeConfigSpec;
 
 /**
  * The server config, config/automatedchiseling-synced.toml (DESIGN.md §7, sent to every player who joins): the machine's speed and
@@ -8,11 +8,11 @@ import net.neoforged.neoforge.common.ModConfigSpec;
  * machine before it has joined a world).
  */
 public final class ACConfig {
-    public static final ModConfigSpec SPEC;
-    public static final ModConfigSpec.IntValue ENERGY_CAPACITY, ENERGY_INPUT, ENERGY_PER_ITEM, TICKS_PER_OPERATION;
+    public static final ForgeConfigSpec SPEC;
+    public static final ForgeConfigSpec.IntValue ENERGY_CAPACITY, ENERGY_INPUT, ENERGY_PER_ITEM, TICKS_PER_OPERATION;
 
     static {
-        ModConfigSpec.Builder b = new ModConfigSpec.Builder();
+        ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
         b.comment("The Chiseling Machine").push("machine");
         ENERGY_CAPACITY = b.comment("How much energy (FE) it holds.").defineInRange("energyCapacity", 20_000, 0, 100_000_000);
         ENERGY_INPUT = b.comment("How much energy (FE) a tick it takes in.").defineInRange("energyInput", 1_000, 0, 100_000_000);
@@ -26,9 +26,9 @@ public final class ACConfig {
     private ACConfig() {}
 
     /** A value, or {@code fallback} while the config isn't loaded. */
-    public static int get(ModConfigSpec.IntValue value, int fallback) {
+    public static int get(ForgeConfigSpec.IntValue value, int fallback) {
         try {
-            return SPEC.isLoaded() ? value.getAsInt() : fallback;
+            return SPEC.isLoaded() ? value.get() : fallback;
         } catch (IllegalStateException e) {
             return fallback;
         }
