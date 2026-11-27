@@ -39,19 +39,22 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
  * the config tab on the right.
  */
 public class ChiselingMachineScreen extends AbstractContainerScreen<ChiselingMachineMenu> {
-    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AutomatedChiseling.MODID, "textures/gui/chiseler.png");
+    static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AutomatedChiseling.MODID, "textures/gui/chiseler.png");
     private static final NumberFormat NUM = NumberFormat.getIntegerInstance(Locale.ROOT);
     private static final String KEY = AutomatedChiseling.MODID + ".screen.";
     /** Minecraft's container text colours. */
     private static final int TEXT = 0xFF404040, TEXT_LIGHT = 0xFFE0E0E0, TEXT_HINT = 0xFF8A8A8A;
     // Layout (mirrored from tools/gui.py).
     private static final int W = 176, H = 222;
-    private static final int ENERGY_X = 8, ENERGY_Y = 18, ENERGY_W = 12, ENERGY_H = 88;
-    private static final int ARROW_X = 46, ARROW_Y = 19, ARROW_W = 22, ARROW_H = 15, LAMP_X = 8, LAMP_Y = 6, LAMP_S = 6;
-    private static final int POWER_X = 150, POWER_Y = 18, SEARCH_X = 26, SEARCH_Y = 40, SEARCH_W = 128, SEARCH_H = 12;
-    private static final int GRID_X = 26, GRID_Y = 54, COLS = 8, ROWS = 3, TILE_W = 16, TILE_H = 18, SCROLL_X = 156, SCROLL_Y = 54, SCROLL_H = 54;
-    private static final int ENERGY_FILL_U = 180, ENERGY_FILL_V = 0, POWER_U = 196, POWER_V = 0, THUMB_W = 12, THUMB_H = 15;
-    private static final int ARROW_FILL_U = 196, ARROW_FILL_V = 20, TILE_U = 180, TILE_V = 90;
+    private static final int ENERGY_X = 8, ENERGY_Y = 18, ENERGY_W = 12, ENERGY_H = 92;
+    private static final int ARROW_X = 46, ARROW_Y = 19, ARROW_W = 22, ARROW_H = 15, LAMP_X = 11, LAMP_Y = 6, LAMP_S = 6;
+    private static final int POWER_X = 150, POWER_Y = 18, SEARCH_X = 26, SEARCH_Y = 40, SEARCH_W = 126, SEARCH_H = 12;
+    private static final int GRID_X = 26, GRID_Y = 54, COLS = 7, ROWS = 3, TILE_W = 18, TILE_H = 18;
+    /** The scroll bar's track (its frame: the grid's frame's height), and its thumb, a pixel wider than it on each side. */
+    private static final int SCROLL_X = 158, SCROLL_Y = 53, SCROLL_W = 10, SCROLL_H = 56, THUMB_X = 157;
+    private static final int TOOLS_X = 8, TOOLS_Y = 114, GHOST_U = 180, GHOST_V = 112;
+    private static final int ENERGY_FILL_U = 180, ENERGY_FILL_V = 0, POWER_U = 192, POWER_V = 0, POWER_S = 12, THUMB_W = 12, THUMB_H = 15;
+    private static final int ARROW_FILL_U = 192, ARROW_FILL_V = 14, TILE_U = 180, TILE_V = 92;
     // Vanilla's own sprites: the stonecutter's scroll bar, the button.
     private static final Identifier SCROLLER = Identifier.withDefaultNamespace("container/stonecutter/scroller");
     private static final Identifier SCROLLER_OFF = Identifier.withDefaultNamespace("container/stonecutter/scroller_disabled");
@@ -77,7 +80,7 @@ public class ChiselingMachineScreen extends AbstractContainerScreen<ChiselingMac
     public ChiselingMachineScreen(ChiselingMachineMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, W, H);
         this.sideTab = new SideConfigTab(menu);
-        this.titleLabelX = 18;
+        this.titleLabelX = 26;                             // in line with the slots and the grid
         this.titleLabelY = 6;
     }
 
@@ -189,11 +192,17 @@ public class ChiselingMachineScreen extends AbstractContainerScreen<ChiselingMac
         }
         MachineStatus status = this.menu.status();
         g.fill(x + LAMP_X, y + LAMP_Y, x + LAMP_X + LAMP_S, y + LAMP_Y + LAMP_S, status.lampColor());
-        g.fill(x + LAMP_X + 1, y + LAMP_Y + 1, x + LAMP_X + 2, y + LAMP_Y + 2, 0xC0FFFFFF);
         // The on/off switch: a button with the power sign, green on, red off.
         boolean overPower = in(mouseX - x, mouseY - y, POWER_X, POWER_Y, 18, 18);
         g.blitSprite(RenderPipelines.GUI_TEXTURED, overPower ? BUTTON_OVER : BUTTON, x + POWER_X, y + POWER_Y, 18, 18);
-        g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + POWER_X + 1, y + POWER_Y + 1, POWER_U + (this.menu.enabled() ? 0 : 18), POWER_V, 16, 16, 256, 256);
+        g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + POWER_X + 3, y + POWER_Y + 3, POWER_U + (this.menu.enabled() ? 0 : 14), POWER_V,
+                POWER_S, POWER_S, 256, 256);
+        // The tool slots' chisel, only in the empty ones.
+        for (int i = 0; i < ChiselingMachineBlockEntity.TOOL_SLOTS; i++) {
+            if (this.menu.machine().inventory().getItem(i).isEmpty()) {
+                g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + TOOLS_X + i * 18, y + TOOLS_Y, GHOST_U, GHOST_V, 16, 16, 256, 256);
+            }
+        }
         // The grid: raised tiles, the chosen one pressed in with a green edge.
         for (int r = 0; r < ROWS && r + this.scroll < this.rows.size(); r++) {
             List<Cell> row = this.rows.get(r + this.scroll);
@@ -201,8 +210,8 @@ public class ChiselingMachineScreen extends AbstractContainerScreen<ChiselingMac
                 Cell cell = row.get(c);
                 int cx = x + GRID_X + c * TILE_W, cy = y + GRID_Y + r * TILE_H;
                 boolean over = mouseX >= cx && mouseX < cx + TILE_W && mouseY >= cy && mouseY < cy + TILE_H;
-                g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, cx, cy, TILE_U + (chosen(cell) ? 36 : over ? 18 : 0), TILE_V, TILE_W, TILE_H, 256, 256);
-                g.fakeItem(new ItemStack(cell.item()), cx, cy + 1);
+                g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, cx, cy, TILE_U + (chosen(cell) ? 40 : over ? 20 : 0), TILE_V, TILE_W, TILE_H, 256, 256);
+                g.fakeItem(new ItemStack(cell.item()), cx + 1, cy + 1);
             }
         }
         if (this.rows.isEmpty()) {
@@ -213,7 +222,7 @@ public class ChiselingMachineScreen extends AbstractContainerScreen<ChiselingMac
         }
         int max = maxScroll();
         int ty = y + SCROLL_Y + 1 + (max == 0 ? 0 : this.scroll * (SCROLL_H - 2 - THUMB_H) / max);
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, max == 0 ? SCROLLER_OFF : SCROLLER, x + SCROLL_X, ty, THUMB_W, THUMB_H);
+        g.blitSprite(RenderPipelines.GUI_TEXTURED, max == 0 ? SCROLLER_OFF : SCROLLER, x + THUMB_X, ty, THUMB_W, THUMB_H);
     }
 
     /** Why the grid is empty. */
@@ -270,7 +279,7 @@ public class ChiselingMachineScreen extends AbstractContainerScreen<ChiselingMac
             click();
             return true;
         }
-        if (in(mx, my, SCROLL_X, SCROLL_Y, THUMB_W, SCROLL_H) && maxScroll() > 0) {
+        if (in(mx, my, THUMB_X, SCROLL_Y, THUMB_W, SCROLL_H) && maxScroll() > 0) {
             this.draggingThumb = true;
             dragTo(event.y());
             return true;
@@ -302,13 +311,13 @@ public class ChiselingMachineScreen extends AbstractContainerScreen<ChiselingMac
     }
 
     private void dragTo(double mouseY) {
-        double f = (mouseY - this.topPos - SCROLL_Y - THUMB_H / 2.0) / (SCROLL_H - THUMB_H);
+        double f = (mouseY - this.topPos - SCROLL_Y - 1 - THUMB_H / 2.0) / (SCROLL_H - 2 - THUMB_H);
         this.scroll = (int) Math.round(Math.max(0, Math.min(1, f)) * maxScroll());
     }
 
     @Override
     public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
-        if (in((int) x - this.leftPos, (int) y - this.topPos, GRID_X, GRID_Y, COLS * TILE_W + 16, ROWS * TILE_H)) {
+        if (in((int) x - this.leftPos, (int) y - this.topPos, GRID_X, GRID_Y, THUMB_X + THUMB_W - GRID_X, ROWS * TILE_H)) {
             this.scroll = Math.max(0, Math.min(maxScroll(), this.scroll - (int) Math.signum(scrollY)));
             return true;
         }

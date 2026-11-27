@@ -226,6 +226,7 @@ public final class Lab {
         BlockPos ahead = new BlockPos(AHEAD.getX(), y, AHEAD.getZ());
         ChiselingMachineBlockEntity b = machine(level, ahead);
         b.choose("stonecutter:minecraft:granite", Items.POLISHED_GRANITE);
+        b.changeSides(SideConfig::toggleAutoEject);             // (its tick shows in the config tab's picture)
         sign(level, ahead.getX(), y, ahead.getZ() - 2, "Choose ahead:", "open it with the", "input empty: every", "group its tools do");
 
         sign(level, 0, y, 1, "Chisel Lab", "Chiseling Machines", "with a stonecutter", "in the tool row");

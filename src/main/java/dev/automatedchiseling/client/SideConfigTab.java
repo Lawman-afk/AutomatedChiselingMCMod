@@ -29,13 +29,13 @@ import net.minecraft.sounds.SoundEvents;
 final class SideConfigTab {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AutomatedChiseling.MODID, "textures/gui/side_config.png");
     // Sprites (mirrored from tools/gui.py's side_config()).
-    private static final int TAB_W = 24, TAB_H = 26, PANEL_V = 32, PANEL_W = 112, PANEL_H = 150;
-    private static final int WRENCH_U = 120, WRENCH_V = 0, BOLT_U = 139, BOLT_V = 0;
+    private static final int TAB_W = 24, TAB_H = 26, PANEL_V = 32, PANEL_W = 124, PANEL_H = 150;
+    private static final int WRENCH_U = 130, WRENCH_V = 0, BOLT_U = 150, BOLT_V = 0;
+    /** The check mark, in the window's texture: drawn over vanilla's empty checkbox. */
+    private static final int TICK_U = 200, TICK_V = 112;
     // Vanilla's checkbox; the faces are the machine's own block textures.
     private static final Identifier CHECK = Identifier.withDefaultNamespace("widget/checkbox");
     private static final Identifier CHECK_OVER = Identifier.withDefaultNamespace("widget/checkbox_highlighted");
-    private static final Identifier CHECKED = Identifier.withDefaultNamespace("widget/checkbox_selected");
-    private static final Identifier CHECKED_OVER = Identifier.withDefaultNamespace("widget/checkbox_selected_highlighted");
     private static final Identifier FACE_FRONT = Identifier.fromNamespaceAndPath(AutomatedChiseling.MODID, "textures/block/chiseling_machine_front.png");
     private static final Identifier FACE_SIDE = Identifier.fromNamespaceAndPath(AutomatedChiseling.MODID, "textures/block/chiseling_machine_side.png");
     private static final Identifier FACE_TOP = Identifier.fromNamespaceAndPath(AutomatedChiseling.MODID, "textures/block/chiseling_machine_top.png");
@@ -43,8 +43,8 @@ final class SideConfigTab {
     private static final net.minecraft.world.item.Item[] RS_ICONS = {net.minecraft.world.item.Items.GUNPOWDER,
             net.minecraft.world.item.Items.REDSTONE, net.minecraft.world.item.Items.REDSTONE_TORCH};
     // Where things are on the open panel.
-    private static final int CHANNEL_X = 6, CHANNEL_Y = 22, CHANNEL_W = 40, CHANNEL_H = 12, CHANNEL_STEP = 14;
-    private static final int GRID_X = 50, GRID_Y = 22, CELL = 20, EJECT_Y = 88, RS_LABEL_Y = 110, RS_Y = 122, RS_STEP = 22;
+    private static final int CHANNEL_X = 6, CHANNEL_Y = 22, CHANNEL_W = 50, CHANNEL_H = 12, CHANNEL_STEP = 14;
+    private static final int GRID_X = 61, GRID_Y = 22, CELL = 20, EJECT_Y = 88, RS_LABEL_Y = 110, RS_Y = 122, RS_STEP = 22;
     private static final int TEXT = 0xFF404040, TEXT_DIM = 0xFF707070;
     private static final String KEY = AutomatedChiseling.MODID + ".sides.";
 
@@ -102,7 +102,6 @@ final class SideConfigTab {
             if (selected == Channel.ENERGY) {
                 if (sides.energy(face)) {
                     g.fill(fx + 1, fy + 1, fx + 17, fy + 17, 0x70FFD23C);
-                    g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, fx + 4, fy + 4, BOLT_U, BOLT_V, 10, 10, 256, 256);
                 } else {
                     g.fill(fx + 1, fy + 1, fx + 17, fy + 17, 0x70303030);
                 }
@@ -117,8 +116,10 @@ final class SideConfigTab {
             }
         }
         boolean overEject = inside(mouseX, mouseY, x + 6, y + EJECT_Y - 2, 90, 18);
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, sides.autoEject() ? (overEject ? CHECKED_OVER : CHECKED) : (overEject ? CHECK_OVER : CHECK),
-                x + 8, y + EJECT_Y - 2, 17, 17);
+        g.blitSprite(RenderPipelines.GUI_TEXTURED, overEject ? CHECK_OVER : CHECK, x + 8, y + EJECT_Y - 2, 17, 17);
+        if (sides.autoEject()) {
+            g.blit(RenderPipelines.GUI_TEXTURED, ChiselingMachineScreen.TEXTURE, x + 8, y + EJECT_Y - 2, TICK_U, TICK_V, 17, 17, 256, 256);
+        }
         g.text(font, Component.translatable(KEY + "auto_eject"), x + 29, y + EJECT_Y + 2, TEXT, false);
         // Redstone: the three modes as buttons, the one in use pressed.
         g.text(font, Component.translatable(KEY + "redstone"), x + 8, y + RS_LABEL_Y, TEXT, false);
@@ -129,7 +130,8 @@ final class SideConfigTab {
             boolean over = inside(mouseX, mouseY, bx, by, 20, 20);
             g.blitSprite(RenderPipelines.GUI_TEXTURED, mode == current ? ChiselingMachineScreen.BUTTON_DOWN
                     : over ? ChiselingMachineScreen.BUTTON_OVER : ChiselingMachineScreen.BUTTON, bx, by, 20, 20);
-            g.fakeItem(new net.minecraft.world.item.ItemStack(RS_ICONS[mode.ordinal()]), bx + 2, by + 2);
+            // (the torch's picture sits low in its square: raised to sit in the button's middle)
+            g.fakeItem(new net.minecraft.world.item.ItemStack(RS_ICONS[mode.ordinal()]), bx + 2, by + (mode == RedstoneMode.LOW ? -1 : 2));
             if (over) {
                 hoveredMode = mode;
             }
