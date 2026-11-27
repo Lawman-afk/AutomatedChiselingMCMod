@@ -213,7 +213,13 @@ public final class ACGameTests {
             ModTests.nemos();
         }
         if (net.neoforged.fml.ModList.get().isLoaded("sawmill")) {
-            ModTests.sawmill();
+            ModTests.saws("sawmill_saws_a_stack", "sawmill", "sawmill", "sawmill");
+        }
+        if (net.neoforged.fml.ModList.get().isLoaded("corail_woodcutter")) {
+            ModTests.saws("corail_woodcutter_saws_a_stack", "corail_woodcutter", "corail_woodcutter", "oak_woodcutter");
+        }
+        if (net.neoforged.fml.ModList.get().isLoaded("woodworks")) {
+            ModTests.saws("woodworks_saws_a_stack", "woodworks", "woodworks", "sawmill");
         }
         if (net.neoforged.fml.ModList.get().isLoaded("chipped")) {
             ModTests.firstGroup("chipped_chisels_a_stack", "chipped", "chipped", "mason_table");
