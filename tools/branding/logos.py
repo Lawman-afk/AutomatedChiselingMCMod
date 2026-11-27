@@ -627,6 +627,28 @@ SYMBOLS.update({"machine pixel": sym_machine_pixel, "machine flat": sym_machine_
                 "machine front": sym_machine_front})
 
 
+def halo(colour, radius=0.07, strength=0.9):
+    """A soft glow behind a symbol in one colour, as Ground Burst's missile has: lifts a dark block off the dark ground."""
+    def wrap(make):
+        def made():
+            from PIL import ImageFilter
+            sym = make()
+            a = sym.getchannel("A").resize((N, N), Image.BILINEAR).filter(ImageFilter.GaussianBlur(radius * N))
+            a = a.point(lambda v: min(255, int(v * strength * 1.6)))
+            g = Image.new("RGBA", (N, N), colour + (255,))
+            g.putalpha(a)
+            out = g.resize((M, M), Image.BICUBIC)
+            out.alpha_composite(sym)
+            return out
+        return made
+    return wrap
+
+
+SYMBOLS.update({"pixel terracotta glow": halo(S.glow(0.45))(sym_machine_pixel),
+                "pixel window glow": halo((74, 140, 192))(sym_machine_pixel),
+                "pixel soft light": halo((150, 156, 170), 0.09, 0.6)(sym_machine_pixel)})
+
+
 # ---- the ground, the tape, the logo (Particle Muter's) -----------------------------------------------------------------
 def ground(top=(27, 30, 40), bottom=(14, 16, 22)):
     t = np.linspace(0, 1, N)[:, None, None]
