@@ -23,7 +23,7 @@ import dev.automatedchiseling.AutomatedChiseling;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
@@ -47,12 +47,12 @@ final class Ae2Lab {
     private Ae2Lab() {}
 
     private static Block block(String path) {
-        return BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("ae2", path));
+        return BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("ae2", path));
     }
 
     @SuppressWarnings("unchecked")
     private static IPartItem<?> part(String path) {
-        return (IPartItem<?>) BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("ae2", path));
+        return (IPartItem<?>) BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("ae2", path));
     }
 
     /**

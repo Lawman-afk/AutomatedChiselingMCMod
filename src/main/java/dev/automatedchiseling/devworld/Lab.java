@@ -25,7 +25,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.FileUtil;
+import net.minecraft.FileUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -39,7 +39,7 @@ import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignText;
-import net.minecraft.world.level.block.entity.SignTextSlot;
+
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.minecraft.world.level.levelgen.WorldDimensions;
@@ -90,19 +90,19 @@ public final class Lab {
         }
         Minecraft mc = Minecraft.getInstance();
         mc.options.pauseOnLostFocus = false;
-        if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen) {
-            mc.gui.setScreen(null);
+        if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) {
+            mc.setScreen(null);
         }
         if (mc.options.tutorialStep != net.minecraft.client.tutorial.TutorialSteps.NONE) {
             mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
         }
-        if (mc.level == null && !worldMade && mc.gui.screen() instanceof net.minecraft.client.gui.screens.TitleScreen) {
+        if (mc.level == null && !worldMade && mc.screen instanceof net.minecraft.client.gui.screens.TitleScreen) {
             worldMade = true;
             try {
-                var settings = new LevelSettings("Chisel Lab", GameType.CREATIVE, LevelSettings.DifficultySettings.DEFAULT, true,
-                        WorldDataConfiguration.DEFAULT);
+                var settings = new LevelSettings("Chisel Lab", GameType.CREATIVE, false, net.minecraft.world.Difficulty.NORMAL, true,
+                        new net.minecraft.world.level.GameRules(), WorldDataConfiguration.DEFAULT);
                 mc.createWorldOpenFlows().createFreshLevel(fresh(mc, "chisel_lab"), settings, new WorldOptions(0L, false, false), Lab::flat,
-                        mc.gui.screen());
+                        mc.screen);
             } catch (IOException e) {
                 AutomatedChiseling.LOGGER.error("Lab: could not make a world", e);
             }
@@ -124,8 +124,8 @@ public final class Lab {
         if (++waited < SETTLE) {
             return;
         }
-        if (!mc.gui.hud.isHidden()) {
-            mc.gui.hud.toggle();
+        if (!mc.options.hideGui) {
+            mc.options.hideGui = !mc.options.hideGui;
         }
         int t = ++shot;
         if (t % EACH != 0) {
@@ -134,10 +134,10 @@ public final class Lab {
         int step = t / EACH;
         if (step > 1 && step - 2 < views.size()) {
             View v = views.get(step - 2);
-            if (v.name().startsWith("screen") && !v.name().equals("screen_config") && !v.name().equals("screen_ahead") && mc.gui.screen() instanceof ChiselingMachineScreen s) {
+            if (v.name().startsWith("screen") && !v.name().equals("screen_config") && !v.name().equals("screen_ahead") && mc.screen instanceof ChiselingMachineScreen s) {
                 check(s.cellsShown() > 0, "the " + v.name() + " picture's grid shows blocks (" + s.cellsShown() + ")");
             }
-            Screenshot.grab(mc.gameDirectory, "lab_" + v.name() + ".png", mc.gameRenderer.mainRenderTarget(), 1,
+            Screenshot.grab(mc.gameDirectory, "lab_" + v.name() + ".png", mc.getMainRenderTarget(),
                     msg -> AutomatedChiseling.LOGGER.info("Lab: {}", msg.getString()));
         }
         if (step - 1 < views.size()) {
@@ -145,7 +145,7 @@ public final class Lab {
             server.execute(() -> {
                 ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
                 p.closeContainer();
-                p.teleportTo(server.overworld(), v.eye().x, v.eye().y - 1.62, v.eye().z, Set.of(), v.yaw(), v.pitch(), true);
+                p.teleportTo(server.overworld(), v.eye().x, v.eye().y - 1.62, v.eye().z, v.yaw(), v.pitch());
             });
             v.setup().accept(mc);
             return;
@@ -155,7 +155,7 @@ public final class Lab {
                 ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
                 p.closeContainer();
                 finish(server.overworld());
-                p.teleportTo(server.overworld(), 0.5, ground, 0.5, Set.of(), 0f, 10f, true);
+                p.teleportTo(server.overworld(), 0.5, ground, 0.5, 0f, 10f);
             });
             return;
         }
@@ -243,11 +243,11 @@ public final class Lab {
         // With Rechiseled: a machine with its chisel, andesite in the input, no choice yet.
         BlockPos rechiseled = new BlockPos(AHEAD.getX() + 5, y, AHEAD.getZ());
         boolean withRechiseled = net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(
-                net.minecraft.resources.Identifier.fromNamespaceAndPath("rechiseled", "chisel"));
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("rechiseled", "chisel"));
         if (withRechiseled) {
             ChiselingMachineBlockEntity r = machine(level, rechiseled);
-            r.inventory().setItem(1, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(
-                    net.minecraft.resources.Identifier.fromNamespaceAndPath("rechiseled", "chisel"))));
+            r.inventory().setItem(1, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("rechiseled", "chisel"))));
             r.inventory().setItem(ChiselingMachineBlockEntity.INPUT, new ItemStack(Items.ANDESITE, 64));
             sign(level, rechiseled.getX(), y, rechiseled.getZ() - 2, "Rechiseled:", "its chisel in the", "tool row; andesite", "waits for a choice");
             // And one at work: its first andesite variant chosen, a stack of andesite in (the check in finish).
@@ -350,24 +350,24 @@ public final class Lab {
         BlockPos at = new BlockPos(x, y, z);
         level.setBlock(at, Blocks.OAK_SIGN.defaultBlockState().setValue(StandingSignBlock.ROTATION, 8), 3);
         if (level.getBlockEntity(at) instanceof SignBlockEntity sign) {
-            SignText.Mutable text = sign.getText(SignTextSlot.FRONT).asMutable();
+            SignText text = sign.getText(true);
             for (int i = 0; i < Math.min(4, lines.length); i++) {
-                text.setLine(i, Component.literal(lines[i]));
+                text = text.setMessage(i, Component.literal(lines[i]));
             }
-            sign.setText(text.asImmutable(), SignTextSlot.FRONT);
+            sign.setText(text, true);
             sign.setChanged();
             level.sendBlockUpdated(at, sign.getBlockState(), sign.getBlockState(), 3);
         }
     }
 
-    private static WorldDimensions flat(HolderLookup.Provider registries) {
+    private static WorldDimensions flat(net.minecraft.core.RegistryAccess registries) {
         var biomes = registries.lookupOrThrow(Registries.BIOME);
         var settings = FlatLevelGeneratorSettings.getDefault(biomes, registries.lookupOrThrow(Registries.STRUCTURE_SET),
                         registries.lookupOrThrow(Registries.PLACED_FEATURE))
                 .withBiomeAndLayers(List.of(new FlatLayerInfo(1, Blocks.BEDROCK), new FlatLayerInfo(20, Blocks.STONE),
                         new FlatLayerInfo(3, Blocks.DIRT), new FlatLayerInfo(1, Blocks.GRASS_BLOCK)),
                         java.util.Optional.empty(), biomes.getOrThrow(Biomes.PLAINS));
-        return WorldPresets.createTestWorldDimensions(registries).replaceOverworldGenerator(registries, new FlatLevelSource(settings));
+        return WorldPresets.createNormalWorldDimensions(registries).replaceOverworldGenerator(registries, new FlatLevelSource(settings));
     }
 
     private static String fresh(Minecraft mc, String name) throws IOException {

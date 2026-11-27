@@ -12,7 +12,7 @@ import java.util.function.Predicate;
 import dev.automatedchiseling.AutomatedChiseling;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -31,36 +31,36 @@ import net.minecraft.world.item.crafting.SingleRecipeInput;
  */
 public final class RecipeTypeSource implements VariantSource {
     private final String id;
-    private final Identifier recipeType;
-    private final Predicate<Identifier> tools;
+    private final ResourceLocation recipeType;
+    private final Predicate<ResourceLocation> tools;
     /** Per group key and result: how many of the input one craft takes, and how many it makes. */
     private final Map<String, Map<Item, int[]>> ratios = new HashMap<>();
     private final Map<Class<?>, Method> inputCounts = new HashMap<>();
 
-    public RecipeTypeSource(String id, Identifier recipeType, Predicate<Identifier> tools) {
+    public RecipeTypeSource(String id, ResourceLocation recipeType, Predicate<ResourceLocation> tools) {
         this.id = id;
         this.recipeType = recipeType;
         this.tools = tools;
     }
 
     /** Tools by exact id. */
-    public static Predicate<Identifier> ids(Identifier... ids) {
-        Set<Identifier> set = Set.of(ids);
+    public static Predicate<ResourceLocation> ids(ResourceLocation... ids) {
+        Set<ResourceLocation> set = Set.of(ids);
         return set::contains;
     }
 
     /** Tools by namespace and the end of the path (a workstation with a block per wood: "oak_woodcutter", ...). */
-    public static Predicate<Identifier> family(String namespace, String suffix) {
+    public static Predicate<ResourceLocation> family(String namespace, String suffix) {
         return id -> id.getNamespace().equals(namespace) && id.getPath().endsWith(suffix);
     }
 
-    private static Identifier id(String namespace, String path) {
-        return Identifier.fromNamespaceAndPath(namespace, path);
+    private static ResourceLocation id(String namespace, String path) {
+        return ResourceLocation.fromNamespaceAndPath(namespace, path);
     }
 
     /** The vanilla stonecutter: its own recipes and every mod's stonecutting recipes. */
     public static RecipeTypeSource stonecutter() {
-        return new RecipeTypeSource("stonecutter", Identifier.withDefaultNamespace("stonecutting"), ids(BuiltInRegistries.ITEM.getKey(Items.STONECUTTER)));
+        return new RecipeTypeSource("stonecutter", ResourceLocation.withDefaultNamespace("stonecutting"), ids(BuiltInRegistries.ITEM.getKey(Items.STONECUTTER)));
     }
 
     /** The woodcutter workstations (DESIGN.md §2, "Woodcutter workstations are covered too"). */
@@ -91,13 +91,13 @@ public final class RecipeTypeSource implements VariantSource {
             if (!this.recipeType.equals(BuiltInRegistries.RECIPE_TYPE.getKey(recipe.getType()))) {
                 continue;
             }
-            List<Ingredient> ingredients = recipe.placementInfo().ingredients();
+            List<Ingredient> ingredients = recipe.getIngredients();
             if (ingredients.size() != 1) {
                 continue;
             }
             int in = inputCount(recipe);
-            ingredients.getFirst().items().map(Holder::value).forEach(input -> {
-                ItemStack made = result(recipe, input);
+            java.util.Arrays.stream(ingredients.getFirst().getItems()).map(ItemStack::getItem).distinct().forEach(input -> {
+                ItemStack made = result(recipe, input, server.registryAccess());
                 if (!made.isEmpty() && made.getItem() != input && made.getComponentsPatch().isEmpty()) {
                     // The best rate if two recipes make the same thing.
                     byInput.computeIfAbsent(input, k -> new LinkedHashMap<>()).merge(made.getItem(), new int[] {in, made.getCount()},
@@ -144,9 +144,9 @@ public final class RecipeTypeSource implements VariantSource {
 
     /** What a recipe makes from {@code input}; empty if it can't say (a recipe that wants another kind of input). */
     @SuppressWarnings("unchecked")
-    private static ItemStack result(Recipe<?> recipe, Item input) {
+    private static ItemStack result(Recipe<?> recipe, Item input, net.minecraft.core.HolderLookup.Provider registries) {
         try {
-            return ((Recipe<SingleRecipeInput>) recipe).assemble(new SingleRecipeInput(new ItemStack(input, 64)));
+            return ((Recipe<SingleRecipeInput>) recipe).assemble(new SingleRecipeInput(new ItemStack(input, 64)), registries);
         } catch (RuntimeException e) {
             AutomatedChiseling.LOGGER.debug("Recipe {} can't be read as one item in, one stack out", recipe, e);
             return ItemStack.EMPTY;

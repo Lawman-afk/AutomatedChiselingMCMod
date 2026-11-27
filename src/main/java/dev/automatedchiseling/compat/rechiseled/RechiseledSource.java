@@ -15,7 +15,7 @@ import com.supermartijn642.rechiseled.api.chiseling.conversion.ChiselingConversi
 import dev.automatedchiseling.variant.Group;
 import dev.automatedchiseling.variant.VariantSource;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -27,7 +27,7 @@ import net.minecraft.world.item.ItemStack;
  * Rechiseled is (Compat); its classes are never touched otherwise.
  */
 public final class RechiseledSource implements VariantSource {
-    private static final Identifier CHISEL = Identifier.fromNamespaceAndPath("rechiseled", "chisel");
+    private static final ResourceLocation CHISEL = ResourceLocation.fromNamespaceAndPath("rechiseled", "chisel");
     private static final ChiselingBlockShape[] SHAPES = {ChiselingBlockShape.BLOCK, ChiselingBlockShape.STAIRS, ChiselingBlockShape.SLAB};
 
     @Override

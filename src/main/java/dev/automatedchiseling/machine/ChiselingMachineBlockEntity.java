@@ -24,7 +24,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.Containers;
@@ -38,13 +38,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.item.ItemResource;
+import dev.automatedchiseling.port.ValueInput;
+import dev.automatedchiseling.port.ValueOutput;
+import dev.automatedchiseling.port.transfer.Capabilities;
+import dev.automatedchiseling.port.transfer.ResourceHandler;
+import dev.automatedchiseling.port.transfer.ResourceHandlerUtil;
+import dev.automatedchiseling.port.transfer.energy.EnergyHandler;
+import dev.automatedchiseling.port.transfer.item.ItemResource;
 
 /**
  * The Chiseling Machine (DESIGN.md §3 to §7): a row of tool slots, one input, two outputs, an FE buffer. Every
@@ -525,8 +525,8 @@ public class ChiselingMachineBlockEntity extends BlockEntity implements MenuProv
 
     // --- saving -------------------------------------------------------------------------------------------------------
     @Override
-    protected void saveAdditional(ValueOutput output) {
-        super.saveAdditional(output);
+    protected void saveAdditional(net.minecraft.nbt.CompoundTag tag_, net.minecraft.core.HolderLookup.Provider registries_) { ValueOutput output = new ValueOutput(tag_, registries_);
+        super.saveAdditional(output.tag(), output.lookup());
         this.energy.serialize(output.child("energy"));
         this.inventory.serialize(output.child("items"));
         output.putInt("redstone", this.redstoneMode.ordinal());
@@ -553,8 +553,8 @@ public class ChiselingMachineBlockEntity extends BlockEntity implements MenuProv
     }
 
     @Override
-    protected void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
+    protected void loadAdditional(net.minecraft.nbt.CompoundTag tag_, net.minecraft.core.HolderLookup.Provider registries_) { ValueInput input = new ValueInput(tag_, registries_);
+        super.loadAdditional(input.tag(), input.lookup());
         this.energy.deserialize(input.childOrEmpty("energy"));
         this.inventory.deserialize(input.childOrEmpty("items"));
         this.redstoneMode = RedstoneMode.byId(input.getIntOr("redstone", 0));
@@ -563,14 +563,14 @@ public class ChiselingMachineBlockEntity extends BlockEntity implements MenuProv
         this.choices.clear();
         for (ValueInput c : input.childrenListOrEmpty("choices")) {
             String group = c.getStringOr("group", "");
-            Identifier id = Identifier.tryParse(c.getStringOr("item", ""));
+            ResourceLocation id = ResourceLocation.tryParse(c.getStringOr("item", ""));
             if (!group.isEmpty() && id != null) {
                 BuiltInRegistries.ITEM.getOptional(id).ifPresent(item -> this.choices.put(group, item));
             }
         }
         this.job = input.child("job").flatMap(j -> {
             ItemStack in = j.read("input", ItemStack.CODEC).orElse(ItemStack.EMPTY);
-            Identifier id = Identifier.tryParse(j.getStringOr("target", ""));
+            ResourceLocation id = ResourceLocation.tryParse(j.getStringOr("target", ""));
             Item target = id == null ? null : BuiltInRegistries.ITEM.getOptional(id).orElse(null);
             return in.isEmpty() || target == null ? java.util.Optional.empty() : java.util.Optional.of(new Job(in, target, j.getIntOr("made", 0)));
         }).orElse(null);
@@ -578,8 +578,7 @@ public class ChiselingMachineBlockEntity extends BlockEntity implements MenuProv
         this.jobReturn = input.getInt("job_return").map(Direction::from3DDataValue).orElse(null);
     }
 
-    @Override
-    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         if (this.level != null) {
             Containers.dropContents(this.level, pos, this.inventory);
             if (this.job != null) {
@@ -596,5 +595,22 @@ public class ChiselingMachineBlockEntity extends BlockEntity implements MenuProv
         this.inventory.clearContent();
         this.job = null;
         this.jobOutput = ItemStack.EMPTY;
+    }
+
+    private boolean unloading_;
+
+    @Override
+    public void onChunkUnloaded() {
+        super.onChunkUnloaded();
+        this.unloading_ = true;
+    }
+
+    @Override
+    public void setRemoved() {
+        if (!this.unloading_ && this.level != null && !this.level.isClientSide()
+                && !this.level.getBlockState(this.worldPosition).is(this.getBlockState().getBlock())) {
+            preRemoveSideEffects(this.worldPosition, this.getBlockState());
+        }
+        super.setRemoved();
     }
 }

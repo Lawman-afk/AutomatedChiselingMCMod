@@ -28,6 +28,11 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /** The Chiseling Machine's block: horizontal facing (its front faces the player who placed it), lit while it works. */
 public class ChiselingMachineBlock extends BaseEntityBlock {
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends ChiselingMachineBlock> codec() {
+        return com.mojang.serialization.MapCodec.unit(this);
+    }
+
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
 

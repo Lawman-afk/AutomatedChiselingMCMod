@@ -6,8 +6,8 @@ import java.util.Set;
 
 import dev.automatedchiseling.AutomatedChiseling;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import dev.automatedchiseling.port.ValueInput;
+import dev.automatedchiseling.port.ValueOutput;
 
 /**
  * Per-face automation settings of the machine (DESIGN.md §5, the config tab). Faces are relative to the machine's

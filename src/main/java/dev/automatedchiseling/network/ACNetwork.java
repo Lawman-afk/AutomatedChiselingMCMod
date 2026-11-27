@@ -14,7 +14,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
@@ -51,7 +51,7 @@ public final class ACNetwork {
     }
 
     private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> payloadType(String name) {
-        return new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(AutomatedChiseling.MODID, name));
+        return new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(AutomatedChiseling.MODID, name));
     }
 
     /** One group on the wire. */

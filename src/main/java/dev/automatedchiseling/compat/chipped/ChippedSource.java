@@ -42,7 +42,7 @@ public final class ChippedSource implements VariantSource {
     @Override
     public List<Group> build(MinecraftServer server) {
         List<Group> groups = new ArrayList<>();
-        BuiltInRegistries.ITEM.getTags().forEach(tag -> {
+        BuiltInRegistries.ITEM.getTags().map(com.mojang.datafixers.util.Pair::getSecond).forEach(tag -> {
             var name = tag.key().location();
             if (!name.getNamespace().equals(NAMESPACE)) {
                 return;

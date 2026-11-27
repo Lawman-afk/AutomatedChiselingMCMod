@@ -15,26 +15,26 @@ import dev.automatedchiseling.variant.Variants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
+import dev.automatedchiseling.port.transfer.item.ItemResource;
+import dev.automatedchiseling.port.transfer.transaction.Transaction;
 
 /**
  * Every behaviour of the machine as a GameTest (DESIGN.md §9), with the vanilla stonecutter as the tool (no chisel mod
  * needed): each chisel mod's own tests come with its source. Run with {@code gradlew runGameTestServer}.
  */
 public final class ACGameTests {
-    static final Identifier FLOOR = Identifier.fromNamespaceAndPath(AutomatedChiseling.MODID, "gametest/floor_16");
+    static final ResourceLocation FLOOR = ResourceLocation.fromNamespaceAndPath(AutomatedChiseling.MODID, "gametest/floor_16");
     /** Stone's stonecutter group: stone bricks one for one, stone slabs two for one. */
     static final String STONE = "stonecutter:minecraft:stone";
     private static final BlockPos AT = new BlockPos(4, 1, 4);
 
-    public record TestSpec(String name, Identifier structure, int maxTicks, Consumer<GameTestHelper> body) {}
+    public record TestSpec(String name, ResourceLocation structure, int maxTicks, Consumer<GameTestHelper> body) {}
 
     private static final List<TestSpec> SPECS = new ArrayList<>();
 
@@ -213,13 +213,22 @@ public final class ACGameTests {
             ModTests.nemos();
         }
         if (net.neoforged.fml.ModList.get().isLoaded("sawmill")) {
-            ModTests.sawmill();
+            ModTests.saws("sawmill_saws_a_stack", "sawmill", "sawmill", "sawmill");
+        }
+        if (net.neoforged.fml.ModList.get().isLoaded("corail_woodcutter")) {
+            ModTests.saws("corail_woodcutter_saws_a_stack", "corail_woodcutter", "corail_woodcutter", "oak_woodcutter");
+        }
+        if (net.neoforged.fml.ModList.get().isLoaded("woodworks")) {
+            ModTests.saws("woodworks_saws_a_stack", "woodworks", "woodworks", "sawmill");
         }
         if (net.neoforged.fml.ModList.get().isLoaded("chipped")) {
             ModTests.firstGroup("chipped_chisels_a_stack", "chipped", "chipped", "mason_table");
         }
         if (net.neoforged.fml.ModList.get().isLoaded("buildersdelight")) {
-            ModTests.firstGroup("builders_delight_chisels_a_stack", "buildersdelight", "buildersdelight", "iron_chisel");
+            ModTests.firstGroup("builders_delight_chisels_a_stack", "chiseldata", "buildersdelight", "iron_chisel");
+        }
+        if (net.neoforged.fml.ModList.get().isLoaded("architectschisel")) {
+            ModTests.firstGroup("architects_chisel_chisels_a_stack", "chiseldata", "architectschisel", "iron_chisel");
         }
         if (net.neoforged.fml.ModList.get().isLoaded("ae2")) {
             Ae2Tests.register();

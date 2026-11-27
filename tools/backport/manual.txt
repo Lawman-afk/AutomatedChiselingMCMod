@@ -1,0 +1,3 @@
+# Files edited by hand on this branch (port.py keeps them as they are; --sync merges main's changes into them).
+src/main/java/dev/automatedchiseling/client/DevRuns.java
+src/main/java/dev/automatedchiseling/gametest/GameTestRegistration.java

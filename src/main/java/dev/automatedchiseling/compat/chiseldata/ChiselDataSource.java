@@ -1,4 +1,4 @@
-package dev.automatedchiseling.compat.buildersdelight;
+package dev.automatedchiseling.compat.chiseldata;
 
 import java.io.Reader;
 import java.util.ArrayList;
@@ -16,7 +16,7 @@ import dev.automatedchiseling.AutomatedChiseling;
 import dev.automatedchiseling.variant.Group;
 import dev.automatedchiseling.variant.VariantSource;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.world.item.Item;
@@ -24,27 +24,32 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * Builder's Delight (docs/research/coverage_survey.md): its groups are data files {@code data/<ns>/chisel/<group>.json},
- * {@code {"variants": ["minecraft:andesite", ...]}}, which datapacks and other mods add to; each is a group in its file's
- * order, one for one. Its tool is its iron chisel. Read from the server's data, so nothing of the mod is compiled
- * against (files of the same folder without "variants", another mod's, are passed over).
+ * Builder's Delight and Architect's Chisel (docs/research/coverage_survey.md): both keep their groups as data files in
+ * one folder, {@code data/<ns>/chisel/<group>.json}, {@code {"variants": ["minecraft:andesite", ...]}}, which datapacks
+ * and other mods add to; each mod reads every file there, so either's chisel does every group. Each is a group in its
+ * file's order, one for one. Read from the server's data, so nothing of either mod is compiled against (files of the
+ * same folder without "variants" are passed over).
  */
-public final class BuildersDelightSource implements VariantSource {
+public final class ChiselDataSource implements VariantSource {
+    private static final java.util.Set<ResourceLocation> TOOLS = java.util.Set.of(
+            ResourceLocation.fromNamespaceAndPath("buildersdelight", "iron_chisel"),
+            ResourceLocation.fromNamespaceAndPath("architectschisel", "iron_chisel"));
+
     @Override
     public String id() {
-        return "buildersdelight";
+        return "chiseldata";
     }
 
     @Override
     public boolean isTool(ItemStack stack) {
-        return !stack.isEmpty() && BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(Identifier.fromNamespaceAndPath("buildersdelight", "iron_chisel"));
+        return !stack.isEmpty() && TOOLS.contains(BuiltInRegistries.ITEM.getKey(stack.getItem()));
     }
 
     @Override
     public List<Group> build(MinecraftServer server) {
         List<Group> groups = new ArrayList<>();
-        Map<Identifier, Resource> files = new TreeMap<>(server.getResourceManager().listResources("chisel", id -> id.getPath().endsWith(".json")));
-        for (Map.Entry<Identifier, Resource> file : files.entrySet()) {
+        Map<ResourceLocation, Resource> files = new TreeMap<>(server.getResourceManager().listResources("chisel", id -> id.getPath().endsWith(".json")));
+        for (Map.Entry<ResourceLocation, Resource> file : files.entrySet()) {
             try (Reader reader = file.getValue().openAsReader()) {
                 JsonElement json = JsonParser.parseReader(reader);
                 if (!(json instanceof JsonObject object) || !object.has("variants") || !object.get("variants").isJsonArray()) {
@@ -52,8 +57,8 @@ public final class BuildersDelightSource implements VariantSource {
                 }
                 Set<Item> members = new LinkedHashSet<>();
                 for (JsonElement v : object.getAsJsonArray("variants")) {
-                    Identifier id = Identifier.tryParse(v.getAsString());
-                    Item item = id == null ? Items.AIR : BuiltInRegistries.ITEM.getValue(id);
+                    ResourceLocation id = ResourceLocation.tryParse(v.getAsString());
+                    Item item = id == null ? Items.AIR : BuiltInRegistries.ITEM.get(id);
                     if (item != Items.AIR) {
                         members.add(item);
                     }
@@ -64,7 +69,7 @@ public final class BuildersDelightSource implements VariantSource {
                     groups.add(new Group(id() + ":" + name, id(), new ArrayList<>(members), false));
                 }
             } catch (Exception e) {
-                AutomatedChiseling.LOGGER.warn("Builder's Delight group {} left out: {}", file.getKey(), e.toString());
+                AutomatedChiseling.LOGGER.warn("Chisel data group {} left out: {}", file.getKey(), e.toString());
             }
         }
         return groups;

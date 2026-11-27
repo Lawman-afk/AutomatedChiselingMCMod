@@ -6,7 +6,7 @@ import dev.automatedchiseling.machine.ChiselingMachineBlockEntity;
 import dev.automatedchiseling.variant.Group;
 import dev.automatedchiseling.variant.Variants;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -16,12 +16,12 @@ final class ModTests {
     private ModTests() {}
 
     private static Item item(String namespace, String path) {
-        return BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(namespace, path));
+        return BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(namespace, path));
     }
 
     /** Chisel Reborn: its chisel opens its groups; a whole stack of stone becomes another of its stone blocks, one for one. */
     static void chiselReborn() {
-        if (!BuiltInRegistries.ITEM.containsKey(Identifier.fromNamespaceAndPath("chisel", "chisel")) || Variants.source("chisel_reborn") == null) {
+        if (!BuiltInRegistries.ITEM.containsKey(ResourceLocation.fromNamespaceAndPath("chisel", "chisel")) || Variants.source("chisel_reborn") == null) {
             return;                                            // another of the "chisel" mods
         }
         ACGameTests.test("chisel_reborn_chisels_a_stack", 40, h -> {
@@ -99,14 +99,14 @@ final class ModTests {
         });
     }
 
-    /** Sawmill: its sawmill is a tool; oak logs into planks at its own rate (its recipes are made from crafting's). */
-    static void sawmill() {
-        ACGameTests.test("sawmill_saws_a_stack", 40, h -> {
-            Group g = Variants.server().group("sawmill:minecraft:oak_log");
-            h.assertTrue(g != null && g.members().contains(Items.OAK_PLANKS), "oak logs have a sawmill group with planks");
+    /** A woodcutter or sawmill mod (Sawmill, Corail Woodcutter, Woodworks): its block is a tool; oak logs into planks at its own rate. */
+    static void saws(String test, String source, String toolNamespace, String toolPath) {
+        ACGameTests.test(test, 40, h -> {
+            Group g = Variants.server().group(source + ":minecraft:oak_log");
+            h.assertTrue(g != null && g.members().contains(Items.OAK_PLANKS), "oak logs have a " + source + " group with planks");
             ChiselingMachineBlockEntity m = ACGameTests.machine(h, null);
             m.inventory().setItem(0, ItemStack.EMPTY);
-            m.inventory().setItem(1, new ItemStack(item("sawmill", "sawmill")));
+            m.inventory().setItem(1, new ItemStack(item(toolNamespace, toolPath)));
             m.choose(g.key(), Items.OAK_PLANKS);
             m.inventory().setItem(ChiselingMachineBlockEntity.INPUT, new ItemStack(Items.OAK_LOG, 16));
             h.runAfterDelay(ChiselingMachineBlockEntity.TICKS + 3, () -> {

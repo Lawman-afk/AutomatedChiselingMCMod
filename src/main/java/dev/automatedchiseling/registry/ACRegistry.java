@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.capabilities.Capabilities;
+import dev.automatedchiseling.port.transfer.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -29,10 +29,10 @@ public final class ACRegistry {
     public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, AutomatedChiseling.MODID);
 
     public static final DeferredBlock<ChiselingMachineBlock> MACHINE = BLOCKS.registerBlock("chiseling_machine", ChiselingMachineBlock::new,
-            p -> p.mapColor(MapColor.METAL).lightLevel(s -> s.getValue(ChiselingMachineBlock.ACTIVE) ? 7 : 0).strength(3.5f, 6.0f).requiresCorrectToolForDrops().sound(SoundType.METAL));
+            net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().mapColor(MapColor.METAL).lightLevel(s -> s.getValue(ChiselingMachineBlock.ACTIVE) ? 7 : 0).strength(3.5f, 6.0f).requiresCorrectToolForDrops().sound(SoundType.METAL));
     public static final DeferredItem<BlockItem> MACHINE_ITEM = ITEMS.registerSimpleBlockItem(MACHINE);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ChiselingMachineBlockEntity>> MACHINE_ENTITY =
-            BLOCK_ENTITIES.register("chiseling_machine", () -> new BlockEntityType<>(ChiselingMachineBlockEntity::new, MACHINE.get()));
+            BLOCK_ENTITIES.register("chiseling_machine", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(ChiselingMachineBlockEntity::new, MACHINE.get()).build(null));
     public static final DeferredHolder<MenuType<?>, MenuType<ChiselingMachineMenu>> MACHINE_MENU =
             MENUS.register("chiseling_machine", () -> IMenuTypeExtension.create(ChiselingMachineMenu::client));
 

@@ -15,21 +15,21 @@ import dev.automatedchiseling.machine.MachineStatus;
 import dev.automatedchiseling.network.ACNetwork;
 import dev.automatedchiseling.variant.Group;
 import dev.automatedchiseling.variant.Variants;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import dev.automatedchiseling.port.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import dev.automatedchiseling.port.input.KeyEvent;
+import dev.automatedchiseling.port.input.MouseButtonEvent;
+import dev.automatedchiseling.port.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * The machine's screen (DESIGN.md §4, §5), in Minecraft's own container style: the energy bar, the input, the arrow and
@@ -39,7 +39,10 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
  * the config tab on the right.
  */
 public class ChiselingMachineScreen extends AbstractContainerScreen<ChiselingMachineMenu> {
-    static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AutomatedChiseling.MODID, "textures/gui/chiseler.png");
+    @Override
+    protected void renderBg(net.minecraft.client.gui.GuiGraphics gg_, float partial_, int mouseX_, int mouseY_) {}
+
+    static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(AutomatedChiseling.MODID, "textures/gui/chiseler.png");
     private static final NumberFormat NUM = NumberFormat.getIntegerInstance(Locale.ROOT);
     private static final String KEY = AutomatedChiseling.MODID + ".screen.";
     /** Minecraft's container text colours. */
@@ -56,11 +59,11 @@ public class ChiselingMachineScreen extends AbstractContainerScreen<ChiselingMac
     private static final int ENERGY_FILL_U = 180, ENERGY_FILL_V = 0, POWER_U = 192, POWER_V = 0, POWER_S = 16, THUMB_W = 12, THUMB_H = 15;
     private static final int ARROW_FILL_U = 192, ARROW_FILL_V = 18, TILE_U = 180, TILE_V = 92;
     // Vanilla's own sprites: the stonecutter's scroll bar, the button.
-    private static final Identifier SCROLLER = Identifier.withDefaultNamespace("container/stonecutter/scroller");
-    private static final Identifier SCROLLER_OFF = Identifier.withDefaultNamespace("container/stonecutter/scroller_disabled");
-    static final Identifier BUTTON = Identifier.withDefaultNamespace("widget/button");
-    static final Identifier BUTTON_OVER = Identifier.withDefaultNamespace("widget/button_highlighted");
-    static final Identifier BUTTON_DOWN = Identifier.withDefaultNamespace("widget/button_disabled");
+    private static final ResourceLocation SCROLLER = ResourceLocation.withDefaultNamespace("container/stonecutter/scroller");
+    private static final ResourceLocation SCROLLER_OFF = ResourceLocation.withDefaultNamespace("container/stonecutter/scroller_disabled");
+    static final ResourceLocation BUTTON = ResourceLocation.withDefaultNamespace("widget/button");
+    static final ResourceLocation BUTTON_OVER = ResourceLocation.withDefaultNamespace("widget/button_highlighted");
+    static final ResourceLocation BUTTON_DOWN = ResourceLocation.withDefaultNamespace("widget/button_disabled");
 
     /** One tile of the grid: a variant of a group. */
     private record Cell(Group group, Item item) {}
@@ -78,7 +81,9 @@ public class ChiselingMachineScreen extends AbstractContainerScreen<ChiselingMac
     private @Nullable Item shown;
 
     public ChiselingMachineScreen(ChiselingMachineMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title, W, H);
+        super(menu, inventory, title);
+        this.imageWidth = W;
+        this.imageHeight = H;
         this.sideTab = new SideConfigTab(menu);
         this.titleLabelX = 26;                             // in line with the slots and the grid
         this.titleLabelY = 6;
@@ -175,8 +180,8 @@ public class ChiselingMachineScreen extends AbstractContainerScreen<ChiselingMac
 
     // --- drawing ------------------------------------------------------------------------------------------------------
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
-        super.extractBackground(g, mouseX, mouseY, partial);
+    public void renderBackground(net.minecraft.client.gui.GuiGraphics gg_, int mouseX, int mouseY, float partial) { GuiGraphicsExtractor g = new GuiGraphicsExtractor(gg_);
+        super.renderBackground(g.unwrap(), mouseX, mouseY, partial);
         layoutCells();
         int x = this.leftPos, y = this.topPos;
         g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0, 0, W, H, 256, 256);
@@ -255,13 +260,13 @@ public class ChiselingMachineScreen extends AbstractContainerScreen<ChiselingMac
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+    protected void renderLabels(net.minecraft.client.gui.GuiGraphics gg_, int mouseX, int mouseY) { GuiGraphicsExtractor g = new GuiGraphicsExtractor(gg_);
         g.text(this.font, this.title, this.titleLabelX, this.titleLabelY, TEXT, false);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
-        super.extractRenderState(g, mouseX, mouseY, partial);
+    public void render(net.minecraft.client.gui.GuiGraphics gg_, int mouseX, int mouseY, float partial) { GuiGraphicsExtractor g = new GuiGraphicsExtractor(gg_);
+        super.render(g.unwrap(), mouseX, mouseY, partial);
         this.sideTab.render(g, this.font, this.leftPos, this.topPos, this.imageWidth, mouseX, mouseY);
         int mx = mouseX - this.leftPos, my = mouseY - this.topPos;
         if (in(mx, my, ENERGY_X, ENERGY_Y, ENERGY_W, ENERGY_H)) {
@@ -287,7 +292,7 @@ public class ChiselingMachineScreen extends AbstractContainerScreen<ChiselingMac
 
     // --- input --------------------------------------------------------------------------------------------------------
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+    public boolean mouseClicked(double mouseX_, double mouseY_, int button_) { MouseButtonEvent event = new MouseButtonEvent(mouseX_, mouseY_, button_); boolean doubleClick = false;
         if (this.sideTab.click(event.x(), event.y(), event.button(), this.leftPos, this.topPos, this.imageWidth)) {
             return true;
         }
@@ -305,27 +310,27 @@ public class ChiselingMachineScreen extends AbstractContainerScreen<ChiselingMac
         Cell cell = cellAt(event.x(), event.y());
         if (cell != null) {
             boolean clear = event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT || chosen(cell);
-            ClientPacketDistributor.sendToServer(new ACNetwork.Choose(this.menu.machine().getBlockPos(), cell.group().key(),
+            PacketDistributor.sendToServer(new ACNetwork.Choose(this.menu.machine().getBlockPos(), cell.group().key(),
                     clear ? Optional.empty() : Optional.of(cell.item())));
             click();
             return true;
         }
-        return super.mouseClicked(event, doubleClick);
+        return super.mouseClicked(event.x(), event.y(), event.button());
     }
 
     @Override
-    public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+    public boolean mouseDragged(double mouseX_, double mouseY_, int button_, double dx, double dy) { MouseButtonEvent event = new MouseButtonEvent(mouseX_, mouseY_, button_);
         if (this.draggingThumb) {
             dragTo(event.y());
             return true;
         }
-        return super.mouseDragged(event, dx, dy);
+        return super.mouseDragged(event.x(), event.y(), event.button(), dx, dy);
     }
 
     @Override
-    public boolean mouseReleased(MouseButtonEvent event) {
+    public boolean mouseReleased(double mouseX_, double mouseY_, int button_) { MouseButtonEvent event = new MouseButtonEvent(mouseX_, mouseY_, button_);
         this.draggingThumb = false;
-        return super.mouseReleased(event);
+        return super.mouseReleased(event.x(), event.y(), event.button());
     }
 
     private void dragTo(double mouseY) {
@@ -343,12 +348,12 @@ public class ChiselingMachineScreen extends AbstractContainerScreen<ChiselingMac
     }
 
     @Override
-    public boolean keyPressed(KeyEvent event) {
+    public boolean keyPressed(int key_, int scancode_, int modifiers_) { KeyEvent event = new KeyEvent(key_, scancode_, modifiers_);
         // While typing a search, keys go to the box (the inventory key would close the screen otherwise).
         if (this.search != null && this.search.isFocused() && event.key() != com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE) {
-            return this.search.keyPressed(event) || true;
+            return this.search.keyPressed(event.key(), event.scancode(), event.modifiers()) || true;
         }
-        return super.keyPressed(event);
+        return super.keyPressed(event.key(), event.scancode(), event.modifiers());
     }
 
     private void click() {
@@ -358,7 +363,7 @@ public class ChiselingMachineScreen extends AbstractContainerScreen<ChiselingMac
     }
 
     @Override
-    protected boolean hasClickedOutside(double mx, double my, int xo, int yo) {
-        return super.hasClickedOutside(mx, my, xo, yo) && !this.sideTab.area(xo, yo, this.imageWidth).contains((int) mx, (int) my);
+    protected boolean hasClickedOutside(double mx, double my, int xo, int yo, int button_) {
+        return super.hasClickedOutside(mx, my, xo, yo, button_) && !this.sideTab.area(xo, yo, this.imageWidth).contains((int) mx, (int) my);
     }
 }

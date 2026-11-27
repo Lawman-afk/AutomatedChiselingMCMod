@@ -25,7 +25,8 @@ public class AutomatedChiseling {
 
     public AutomatedChiseling(IEventBus modBus, ModContainer container) {
         ACRegistry.register(modBus);
-        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SYNCED, ACConfig.SPEC);   // (26.x: SYNCED is the per-world server config, sent to clients)
+        dev.automatedchiseling.port.transfer.Capabilities.register(modBus);
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, ACConfig.SPEC);   // (26.x: SYNCED is the per-world server config, sent to clients)
         ACNetwork.register(modBus);
         Variants.register(RecipeTypeSource.stonecutter());
         RecipeTypeSource.woodcutters().forEach(Variants::register);

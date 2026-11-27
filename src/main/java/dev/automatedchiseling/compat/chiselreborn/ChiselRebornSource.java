@@ -11,7 +11,7 @@ import com.periut.chisel.block.ChiselGroupLookup;
 import dev.automatedchiseling.variant.Group;
 import dev.automatedchiseling.variant.VariantSource;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -24,7 +24,7 @@ import net.minecraft.world.item.ItemStack;
  * its mod id).
  */
 public final class ChiselRebornSource implements VariantSource {
-    private static final Identifier CHISEL = Identifier.fromNamespaceAndPath("chisel", "chisel");
+    private static final ResourceLocation CHISEL = ResourceLocation.fromNamespaceAndPath("chisel", "chisel");
 
     @Override
     public String id() {
