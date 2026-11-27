@@ -117,4 +117,23 @@ final class ModTests {
             });
         });
     }
+
+    /** Any source of groups any member of which converts to any other: a stack of its first group's first block becomes its second. */
+    static void firstGroup(String test, String source, String toolNamespace, String toolPath) {
+        ACGameTests.test(test, 40, h -> {
+            Group g = Variants.server().groups().stream().filter(x -> x.source().equals(source)).findFirst().orElse(null);
+            h.assertTrue(g != null, source + " has groups");
+            Item from = g.members().get(0), to = g.members().get(1);
+            ChiselingMachineBlockEntity m = ACGameTests.machine(h, null);
+            m.inventory().setItem(0, ItemStack.EMPTY);
+            m.inventory().setItem(1, new ItemStack(item(toolNamespace, toolPath)));
+            m.choose(g.key(), to);
+            m.inventory().setItem(ChiselingMachineBlockEntity.INPUT, new ItemStack(from, 64));
+            h.runAfterDelay(ChiselingMachineBlockEntity.TICKS + 3, () -> {
+                h.assertTrue(ACGameTests.count(m, to) == 64, "64 " + BuiltInRegistries.ITEM.getKey(from) + " became 64 "
+                        + BuiltInRegistries.ITEM.getKey(to) + ", not " + ACGameTests.count(m, to));
+                h.succeed();
+            });
+        });
+    }
 }
