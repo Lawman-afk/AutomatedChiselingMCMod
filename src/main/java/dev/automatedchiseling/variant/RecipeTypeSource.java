@@ -144,7 +144,7 @@ public final class RecipeTypeSource implements VariantSource {
 
     /** What a recipe makes from {@code input}; empty if it can't say (a recipe that wants another kind of input). */
     @SuppressWarnings("unchecked")
-    private static ItemStack result(Recipe<?> recipe, Item input, net.minecraft.core.HolderLookup.Provider registries) {
+    private static ItemStack result(Recipe<?> recipe, Item input, net.minecraft.core.RegistryAccess registries) {
         try {
             return ((Recipe<SingleRecipeInput>) recipe).assemble(new SingleRecipeInput(new ItemStack(input, 64)), registries);
         } catch (RuntimeException e) {

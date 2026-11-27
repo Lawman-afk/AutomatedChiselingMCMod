@@ -872,7 +872,7 @@ FILE_FIXES: dict[str, list] = {
         swap("ingredients.getFirst().items().map(Holder::value).forEach(input -> {",
              "java.util.Arrays.stream(ingredients.getFirst().getItems()).map(ItemStack::getItem).distinct().forEach(input -> {"),
         swap("ItemStack made = result(recipe, input);", "ItemStack made = result(recipe, input, server.registryAccess());"),
-        swap("private static ItemStack result(Recipe<?> recipe, Item input) {", "private static ItemStack result(Recipe<?> recipe, Item input, net.minecraft.core.HolderLookup.Provider registries) {"),
+        swap("private static ItemStack result(Recipe<?> recipe, Item input) {", "private static ItemStack result(Recipe<?> recipe, Item input, net.minecraft.core.RegistryAccess registries) {"),
         swap(".assemble(new SingleRecipeInput(new ItemStack(input, 64)));", ".assemble(new SingleRecipeInput(new ItemStack(input, 64)), registries);"),
     ],
     "src/main/java/dev/automatedchiseling/devworld/Lab.java": [
