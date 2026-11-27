@@ -54,11 +54,6 @@ public final class GuiGraphicsExtractor {
 
     public void requestCursor(Object cursorType) {}
 
-    /** 26.x draws a 3D view into a texture and the texture into the screen; 1.21.1 draws the view straight in. */
-    public void submitPictureInPictureRenderState(dev.automatedchiseling.port.render.PictureInPicture view) {
-        view.draw(this.g);
-    }
-
     /** The area 26.x clips a picture-in-picture view to (1.21.1's views clip to their own bounds). */
     public net.minecraft.client.gui.navigation.@Nullable ScreenRectangle peekScissorStack() {
         return null;
