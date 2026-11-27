@@ -21,7 +21,7 @@ SLATE = (16, 18, 22)             # Culprit's panel (the gaps in the stripe)
 NIGHT = (11, 12, 17)
 
 CREAM = (232, 226, 210)          # the tagline (Culprit's)
-TAGLINE = "One machine for every chisel mod."
+TAGLINE = "A powered machine that automates every chisel mod."
 # Ground Burst's measured proportions, 400 px high (as Culprit's): the stripe 240 x 10 px.
 STRIPE_W, STRIPE_H = 240, 10
 

@@ -1,4 +1,4 @@
-![Automated Chiseling: three Chiseling Machines at work in a normally generated world, fed by hoppers](https://raw.githubusercontent.com/Lawman-afk/AutomatedChiselingMCMod/main/docs/branding/banner.jpg)
+![Automated Chiseling: three Chiseling Machines at work in a plains valley of a normally generated world, fed by hoppers, with the title and the tagline "A powered machine that automates every chisel mod."](https://raw.githubusercontent.com/Lawman-afk/AutomatedChiselingMCMod/main/docs/branding/banner.jpg)
 
 **One powered machine that chisels whole stacks, for every chisel mod.**
 
