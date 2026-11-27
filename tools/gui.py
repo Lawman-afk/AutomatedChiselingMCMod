@@ -45,13 +45,13 @@ OUTPUTS = [(72, 18), (90, 18)]
 POWER = (150, 18, 18, 18)
 SEARCH = (26, 40, 126, 12)
 GRID = (26, 54, 7, 3)               # x, y, columns, rows of 18 px square tiles (the inventory's size)
-SCROLL = (158, 53, 10, 56)          # the track's frame: from the grid's frame top to its bottom; the thumb is 12 wide
+SCROLL = (157, 53, 10, 56)          # the track's frame: from the grid's frame top to its bottom; the thumb is 12 wide
 TOOLS = (7, 113, 9)                 # first slot's frame x, y, and how many
 INVENTORY = (7, 139)
 # Sprites in chiseler.png.
 ENERGY_FILL = (180, 0)              # 10 x 90
-POWER_ICON = (192, 0)               # 12 x 12 each: on, then off at +14
-ARROW_FILL = (192, 14)              # 22 x 15
+POWER_ICON = (192, 0)               # 16 x 16 each: on, then off at +18
+ARROW_FILL = (192, 18)              # 22 x 15
 TILES = (180, 92)                   # 18 x 18 each, 20 apart: plain, hovered, chosen
 GHOST = (180, 112)                  # 16 x 16: the tool slots' chisel, drawn only while the slot is empty
 CHECK = (200, 112)                  # 17 x 17: the tick drawn over vanilla's empty checkbox
@@ -168,42 +168,59 @@ def shaded(t: Tex, x0, y0, pixels, ramp, outline=None, corners=True, keep_clear=
                     t.px(x0 + n[0], y0 + n[1], outline)
 
 
-POWER_ROWS = [
-    ".....#.....",
-    "..#..#..#..",
-    ".#...#...#.",
-    ".#...#...#.",
-    "#....#....#",
-    "#.........#",
-    "#.........#",
-    ".#.......#.",
-    ".#.......#.",
-    "..##...##..",
-    "....###....",
-]
-
-
 def grid(rows) -> set:
     return {(x, y) for y, r in enumerate(rows) for x, c in enumerate(r) if c == "#"}
 
 
-def power(on: bool) -> tuple[set, set]:
-    """The power sign, 12 x 12, drawn by hand: a ring broken at the top and a bar through the gap."""
-    shape = grid(POWER_ROWS)
-    return shape, set()
+def power() -> set:
+    """The power sign, 14 x 14 (16 x 16 with its outline): a ring 2 px thick, broken at the top with a pixel's space each
+    side of a 2 px bar down through the gap. Chunky strokes, as icons this small need."""
+    shape = set()
+    for y in range(14):
+        for x in range(14):
+            dx, dy = x + 0.5 - 7.0, y + 0.5 - 7.5
+            d = math.hypot(dx, dy)
+            if 4.6 <= d <= 6.6 and not (abs(dx) < 3.0 and dy < 0):
+                shape.add((x, y))
+            if x in (6, 7) and 0 <= y <= 7:
+                shape.add((x, y))
+    return shape
+
+
+def power_gap() -> frozenset:
+    """The space between the power sign's bar and its ring: kept clear of the outline."""
+    return frozenset((x, y) for y in range(14) for x in range(14)
+                     if abs(x + 0.5 - 7.0) < 3.0 and y + 0.5 - 7.5 < 0 and x not in (6, 7) and math.hypot(x + 0.5 - 7.0, y + 0.5 - 7.5) <= 6.6)
+
+
+def outlined(t: Tex, x0, y0, shape, fill, edge, outline, keep_clear=frozenset()):
+    """A shape filled flat, its lower right a shade darker (one tone, no single-pixel noise), and a 1 px outline round its
+    outside in a darker shade of its own colour."""
+    for x, y in shape:
+        t.px(x0 + x, y0 + y, edge if ((x + 1, y) not in shape or (x, y + 1) not in shape) and x + y > 13 else fill)
+    for x, y in shape:
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            n = (x + dx, y + dy)
+            if n not in shape and n not in keep_clear and t.p[x0 + n[0], y0 + n[1]][3] == 0:
+                t.px(x0 + n[0], y0 + n[1], outline)
 
 
 def wrench() -> set:
-    """An open-end wrench on a true 45 degree axis, 16 x 16: a 2 px handle from the bottom left, the head at the top right
-    with its jaw open along the handle's line (as a real open-end wrench's is)."""
-    # (a pixel down from the top, so its outline fits above it)
-    head = {(x, y + 1) for y, (a, b) in enumerate(((10, 13), (9, 14), (8, 15), (8, 15), (8, 15), (8, 15), (9, 14), (10, 13))) for x in range(a, b + 1)}
-    handle = {(x, 17 - x - d) for x in range(2, 10) for d in (0, 1)}
-    return (head - WRENCH_JAW) | handle
+    """An open-end wrench, 16 x 16 (room left for its outline): a round head at the top right, its jaw open to the corner
+    along the 45 degree line the 3 px handle runs on to the bottom left."""
+    shape = set()
+    for y in range(16):
+        for x in range(16):
+            cx, cy = x + 0.5, y + 0.5
+            head = math.hypot(cx - 10.6, cy - 5.4) <= 4.1
+            handle = 15 <= x + y <= 17 and 2 <= x <= 8
+            if (head or handle) and (x, y) not in WRENCH_JAW:
+                shape.add((x, y))
+    return shape
 
 
-# The jaw's opening: left clear of the outline, so it reads as a gap.
-WRENCH_JAW = frozenset((x, y) for y in range(0, 9) for x in range(12, 16) if x + y in (15, 16, 17))
+# The jaw: the head's slot along the handle's line, open to the top-right corner; left clear of the outline.
+WRENCH_JAW = frozenset((x, y) for y in range(16) for x in range(16) if 15 <= x + y <= 17 and x >= 11)
 
 
 BOLT_ROWS = [
@@ -278,10 +295,9 @@ def window() -> None:
     for yy in range(eh - 2):
         for xx, c in enumerate(across):
             t.px(fx + xx, fy + yy, hexc(c))
-    for k, ramp in enumerate((GREEN, RED)):
-        shape, _ = power(k == 0)
-        for x, y in shape:
-            t.px(POWER_ICON[0] + k * 14 + x, POWER_ICON[1] + y, ramp[2])
+    shape = power()
+    outlined(t, POWER_ICON[0] + 1, POWER_ICON[1] + 1, shape, hexc("#62dc5a"), hexc("#3cae38"), hexc("#1a5a18"), power_gap())
+    outlined(t, POWER_ICON[0] + 19, POWER_ICON[1] + 1, shape, hexc("#ee5a48"), hexc("#c23a2c"), hexc("#5e1410"), power_gap())
     for ax, ay in arrow_mask(ARROW[2], ARROW[3]):
         t.px(ARROW_FILL[0] + ax, ARROW_FILL[1] + ay, WHITE)
     # The grid's tiles, the inventory's size: a raised grey square, lighter under the mouse, the chosen one pressed in with a
@@ -322,7 +338,20 @@ def side_config() -> None:
     t.hline(px + 6, py + 104, pw - 12, SHADE)
     t.hline(px + 6, py + 105, pw - 12, WHITE)
     w = wrench()
-    shaded(t, WRENCH_ICON[0], WRENCH_ICON[1], w, STEEL, hexc("#2a2a2a"), keep_clear=WRENCH_JAW)
+    x0, y0 = WRENCH_ICON
+    for x, y in w:                                             # lit from the top left: light, mid, dark bands
+        light = (x - 1, y) not in w or (x, y - 1) not in w
+        dark = (x + 1, y) not in w or (x, y + 1) not in w
+        if x <= 8 and 15 <= x + y <= 17 and math.hypot(x + 0.5 - 10.6, y + 0.5 - 5.4) > 4.1:
+            c = (STEEL[2], STEEL[1], STEEL[0])[x + y - 15]        # the handle: three clean diagonal bands
+        else:
+            c = STEEL[2] if light and not dark else STEEL[0] if dark and not light else STEEL[1]
+        t.px(x0 + x, y0 + y, c)
+    for x, y in w:
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1)):
+            n = (x + dx, y + dy)
+            if n not in w and n not in WRENCH_JAW and 0 <= n[0] < 16 and 0 <= n[1] < 16 and t.p[x0 + n[0], y0 + n[1]][3] == 0:
+                t.px(x0 + n[0], y0 + n[1], hexc("#3c3f44"))
     b = bolt()
     shaded(t, BOLT_ICON[0], BOLT_ICON[1], b, GOLD, hexc("#6a3a00"), corners=False)
     t.img.save(GUI / "side_config.png")
@@ -331,8 +360,8 @@ def side_config() -> None:
 def preview() -> None:
     a = Image.open(GUI / "chiseler.png")
     b = Image.open(GUI / "side_config.png")
-    im = Image.new("RGBA", (120, 40), PANEL)
-    for src, box, at in ((a, (192, 0, 218, 12), (2, 2)), (b, (130, 0, 146, 16), (34, 2)), (b, (150, 0, 160, 10), (56, 2)),
+    im = Image.new("RGBA", (130, 40), PANEL)
+    for src, box, at in ((a, (192, 0, 228, 16), (2, 2)), (b, (130, 0, 146, 16), (42, 2)), (b, (150, 0, 160, 10), (62, 2)),
                          (a, (180, 112, 196, 128), (70, 2)), (a, (200, 112, 217, 129), (90, 2)), (a, (180, 92, 238, 110), (2, 20))):
         part = src.crop(box)
         im.alpha_composite(part, at)

@@ -119,7 +119,7 @@ final class SideConfigTab {
         boolean overEject = inside(mouseX, mouseY, x + 6, y + EJECT_Y - 2, 90, 18);
         g.blitSprite(RenderPipelines.GUI_TEXTURED, overEject ? CHECK_OVER : CHECK, x + 8, y + EJECT_Y - 2, 17, 17);
         if (sides.autoEject()) {
-            g.blit(RenderPipelines.GUI_TEXTURED, ChiselingMachineScreen.TEXTURE, x + 8, y + EJECT_Y - 2, TICK_U, TICK_V, 17, 17, 256, 256);
+            g.blit(RenderPipelines.GUI_TEXTURED, ChiselingMachineScreen.TEXTURE, x + 8, y + EJECT_Y - 1, TICK_U, TICK_V, 17, 17, 256, 256);
         }
         g.text(font, Component.translatable(KEY + "auto_eject"), x + 29, y + EJECT_Y + 2, TEXT, false);
         // Redstone: the three modes as buttons, the one in use pressed.

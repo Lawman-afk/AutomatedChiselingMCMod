@@ -51,10 +51,10 @@ public class ChiselingMachineScreen extends AbstractContainerScreen<ChiselingMac
     private static final int POWER_X = 150, POWER_Y = 18, SEARCH_X = 26, SEARCH_Y = 40, SEARCH_W = 126, SEARCH_H = 12;
     private static final int GRID_X = 26, GRID_Y = 54, COLS = 7, ROWS = 3, TILE_W = 18, TILE_H = 18;
     /** The scroll bar's track (its frame: the grid's frame's height), and its thumb, a pixel wider than it on each side. */
-    private static final int SCROLL_X = 158, SCROLL_Y = 53, SCROLL_W = 10, SCROLL_H = 56, THUMB_X = 157;
+    private static final int SCROLL_X = 157, SCROLL_Y = 53, SCROLL_W = 10, SCROLL_H = 56, THUMB_X = 156;
     private static final int TOOLS_X = 8, TOOLS_Y = 114, GHOST_U = 180, GHOST_V = 112;
-    private static final int ENERGY_FILL_U = 180, ENERGY_FILL_V = 0, POWER_U = 192, POWER_V = 0, POWER_S = 12, THUMB_W = 12, THUMB_H = 15;
-    private static final int ARROW_FILL_U = 192, ARROW_FILL_V = 14, TILE_U = 180, TILE_V = 92;
+    private static final int ENERGY_FILL_U = 180, ENERGY_FILL_V = 0, POWER_U = 192, POWER_V = 0, POWER_S = 16, THUMB_W = 12, THUMB_H = 15;
+    private static final int ARROW_FILL_U = 192, ARROW_FILL_V = 18, TILE_U = 180, TILE_V = 92;
     // Vanilla's own sprites: the stonecutter's scroll bar, the button.
     private static final Identifier SCROLLER = Identifier.withDefaultNamespace("container/stonecutter/scroller");
     private static final Identifier SCROLLER_OFF = Identifier.withDefaultNamespace("container/stonecutter/scroller_disabled");
@@ -195,7 +195,7 @@ public class ChiselingMachineScreen extends AbstractContainerScreen<ChiselingMac
         // The on/off switch: a button with the power sign, green on, red off.
         boolean overPower = in(mouseX - x, mouseY - y, POWER_X, POWER_Y, 18, 18);
         g.blitSprite(RenderPipelines.GUI_TEXTURED, overPower ? BUTTON_OVER : BUTTON, x + POWER_X, y + POWER_Y, 18, 18);
-        g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + POWER_X + 4, y + POWER_Y + 4, POWER_U + (this.menu.enabled() ? 0 : 14), POWER_V,
+        g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + POWER_X + 1, y + POWER_Y + 1, POWER_U + (this.menu.enabled() ? 0 : 18), POWER_V,
                 POWER_S, POWER_S, 256, 256);
         // The tool slots' chisel, only in the empty ones.
         for (int i = 0; i < ChiselingMachineBlockEntity.TOOL_SLOTS; i++) {
