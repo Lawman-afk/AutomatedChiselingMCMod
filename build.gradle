@@ -63,7 +63,7 @@ tasks.named('jar', Jar) {
         rename { licenceName }
     }
     // The dev aid (the prepared test world and its photographer) is for the dev runs only, never in a released jar.
-    exclude('dev/automatedchiseling/devworld/**', 'dev/automatedchiseling/gametest/**', 'data/automatedchiseling/structure/gametest/**')
+    exclude('dev/automatedchiseling/devworld/**', 'dev/automatedchiseling/gametest/**', 'data/automatedchiseling/structure/gametest/**', 'data/automatedchiseling/structures/gametest/**')
     // Forge 1.20.1 finds a mod's mixins through the jar's manifest.
     manifest.attributes([
             'MixinConfigs': "${mod_id}.legacy.mixins.json,${mod_id}.mixins.json"
