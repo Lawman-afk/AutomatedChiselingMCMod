@@ -514,6 +514,119 @@ SYMBOLS.update({"mallet": sym_mallet, "bricks": sym_bricks, "shapes": sym_shapes
                 "faces": sym_faces, "before after": sym_before_after})
 
 
+# ---- round three: the machine itself -----------------------------------------------------------------------------------
+TEX = S.ROOT / "src" / "main" / "resources" / "assets" / "automatedchiseling" / "textures" / "block"
+STEEL3 = [(132, 138, 148), (92, 98, 108), (64, 69, 77)]          # the casing's top, front, side: the block's steel, lit as vanilla lights a block
+STEEL_DARK = (40, 44, 50)
+
+
+def sym_machine_pixel(frame=2):
+    """The block as the game draws it in a hand: its own textures, the front on the strike frame, big and crisp."""
+    from PIL import Image as _I
+    import sys
+    sys.path.insert(0, str(S.ROOT / "tools"))
+    from art_machine import cube
+    top = _I.open(TEX / "chiseling_machine_top.png").convert("RGBA")
+    side = _I.open(TEX / "chiseling_machine_side.png").convert("RGBA")
+    strip = _I.open(TEX / "chiseling_machine_front_active.png").convert("RGBA")
+    front = strip.crop((0, 16 * frame, 16, 16 * frame + 16))
+    c = cube(top, front, side, 8)                                # 256 x 256
+    size = int(M * 0.62)
+    big = c.resize((size, size), _I.NEAREST)
+    layer = clear()
+    layer.alpha_composite(big, (int(px(0.47) - size / 2), int(px(0.455) - size / 2)))
+    return layer
+
+
+def machine_flat(casing="steel"):
+    """The machine redrawn flat: a block in three tones, the front's window dark with the chisel striking a block in the
+    colours, vents on the side, a grate on top, rivets at the corners."""
+    cx, cy, s = 0.47, 0.44, 0.27
+    top, left, right = cube_faces(cx, cy, s)
+    top_q = shrink([top[3], top[0], top[1], top[2]], 0.94)
+    front_q = shrink(list(left), 0.94)
+    side_q = shrink(list(right), 0.94)
+    if casing == "steel":
+        tones = STEEL3
+        detail = STEEL_DARK
+    else:
+        tones = [WHITE, tuple(round(v * 0.86) for v in WHITE), tuple(round(v * 0.72) for v in WHITE)]
+        detail = LENS
+    layer = clear()
+    for q, col in ((top_q, tones[0]), (front_q, tones[1]), (side_q, tones[2])):
+        layer.alpha_composite(solid(col, poly_mask(q)))
+
+    def quad(face, u0, v0, u1, v1):
+        return poly_mask([face_map(face, u0, v0), face_map(face, u1, v0), face_map(face, u1, v1), face_map(face, u0, v1)])
+
+    # the window and what is in it
+    win = quad(front_q, 0.17, 0.17, 0.83, 0.83)
+    layer.alpha_composite(solid(LENS if casing == "steel" else STEEL_DARK, win))
+    layer.alpha_composite(solid(S.glow(0.55), quad(front_q, 0.28, 0.64, 0.72, 0.83)))
+    layer.alpha_composite(solid(S.glow(0.2), quad(front_q, 0.28, 0.64, 0.72, 0.68)))
+    chisel_col = WHITE
+    layer.alpha_composite(solid(chisel_col, quad(front_q, 0.46, 0.17, 0.54, 0.44)))
+    layer.alpha_composite(solid(chisel_col, quad(front_q, 0.41, 0.46, 0.59, 0.61)))
+    for (u, v, r, t) in ((0.30, 0.52, 0.022, 0.0), (0.70, 0.49, 0.016, 0.2)):
+        p = face_map(front_q, u, v)
+        layer.alpha_composite(solid(S.glow(t), spark_mask(p[0], p[1], r)))
+    # vents on the side, a grate on top
+    side_lines = [((0.25, v), (0.75, v)) for v in (0.32, 0.5, 0.68)]
+    layer.alpha_composite(solid(detail, face_lines(side_q, side_lines, 0.016)))
+    top_lines = [((0.3, v), (0.7, v)) for v in (0.36, 0.5, 0.64)]
+    layer.alpha_composite(solid(detail, face_lines(top_q, top_lines, 0.014)))
+    # rivets
+    for q in (front_q, side_q, top_q):
+        for (u, v) in ((0.08, 0.08), (0.92, 0.08), (0.08, 0.92), (0.92, 0.92)):
+            if q is front_q and False:
+                continue
+            p = face_map(q, u, v)
+            m = blank()
+            r = 0.0085
+            ImageDraw.Draw(m).ellipse((px(p[0] - r), px(p[1] - r), px(p[0] + r), px(p[1] + r)), fill=255)
+            layer.alpha_composite(solid(detail, m))
+    return layer
+
+
+def sym_machine_flat():
+    return machine_flat("steel")
+
+
+def sym_machine_white():
+    return machine_flat("white")
+
+
+def sym_machine_front():
+    """The machine's front face on, flat: a steel square with a dark window, the chisel striking a block, sparks."""
+    layer = clear()
+    x0, y0, x1, y1 = 0.19, 0.175, 0.75, 0.735
+    m = blank()
+    ImageDraw.Draw(m).rounded_rectangle((px(x0), px(y0), px(x1), px(y1)), radius=px(0.045), fill=255)
+    layer.alpha_composite(solid(STEEL3[1], m))
+    w = blank()
+    ImageDraw.Draw(w).rounded_rectangle((px(x0 + 0.1), px(y0 + 0.1), px(x1 - 0.1), px(y1 - 0.1)), radius=px(0.02), fill=255)
+    layer.alpha_composite(solid(LENS, w))
+    for (x, y) in ((x0 + 0.05, y0 + 0.05), (x1 - 0.05, y0 + 0.05), (x0 + 0.05, y1 - 0.05), (x1 - 0.05, y1 - 0.05)):
+        r = blank()
+        ImageDraw.Draw(r).ellipse((px(x - 0.015), px(y - 0.015), px(x + 0.015), px(y + 0.015)), fill=255)
+        layer.alpha_composite(solid(STEEL3[0], r))
+    cx = (x0 + x1) / 2
+    blk = blank()
+    ImageDraw.Draw(blk).rectangle((px(cx - 0.13), px(y1 - 0.1 - 0.11), px(cx + 0.13), px(y1 - 0.1)), fill=255)
+    layer.alpha_composite(gradient(blk, (cx, y1 - 0.21), (cx, y1 - 0.1), 0.2, 0.85))
+    tip = (cx, y1 - 0.1 - 0.11 - 0.025)
+    ch, whole = chisel(tip, 90, 0.5, "white")
+    ch.putalpha(ImageChops.multiply(ch.getchannel("A"), w))
+    layer.alpha_composite(ch)
+    for (dx, dy, r, t) in ((-0.075, -0.02, 0.026, 0.0), (0.075, -0.03, 0.019, 0.2)):
+        layer.alpha_composite(solid(S.glow(t), spark_mask(tip[0] + dx, tip[1] + dy, r)))
+    return layer
+
+
+SYMBOLS.update({"machine pixel": sym_machine_pixel, "machine flat": sym_machine_flat, "machine white": sym_machine_white,
+                "machine front": sym_machine_front})
+
+
 # ---- the ground, the tape, the logo (Particle Muter's) -----------------------------------------------------------------
 def ground(top=(27, 30, 40), bottom=(14, 16, 22)):
     t = np.linspace(0, 1, N)[:, None, None]
@@ -566,15 +679,16 @@ def sheet(logos, path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--choose", default=None)
-    ap.add_argument("--only", default=None)
+    ap.add_argument("--only", default=None, help="names, comma separated")
+    ap.add_argument("--sheet", default="logos_sheet")
     args = ap.parse_args()
     out = S.ROOT / "build" / "branding" / "logos"
     out.mkdir(parents=True, exist_ok=True)
-    names = [args.only] if args.only else list(SYMBOLS)
+    names = args.only.split(",") if args.only else list(SYMBOLS)
     logos = {n: compose(SYMBOLS[n]()) for n in names}
     for name, logo in logos.items():
         logo.resize((400, 400), Image.LANCZOS).save(out / f"logo_{name.replace(' ', '_')}.png", optimize=True)
-    sheet(logos, out.parent / "logos_sheet.png")
+    sheet(logos, out.parent / f"{args.sheet}.png")
     if args.choose:
         LOGO.parent.mkdir(parents=True, exist_ok=True)
         chosen = compose(SYMBOLS[args.choose]()).convert("RGB")
@@ -588,7 +702,7 @@ def main():
         chosen.resize((128, 128), Image.LANCZOS).save(JAR_LOGO, optimize=True)
         chosen.resize((64, 64), Image.LANCZOS).save(JAR_ICON, optimize=True)
         print("chose", args.choose)
-    print("wrote", out.parent / "logos_sheet.png")
+    print("wrote", out.parent / f"{args.sheet}.png")
 
 
 if __name__ == "__main__":
