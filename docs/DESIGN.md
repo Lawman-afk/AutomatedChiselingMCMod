@@ -100,10 +100,10 @@ Minecraft version from its first build the mod can use (the lesson of Particle M
 Copied from Ground Burst's single-block machine (its `MachineScreen`, `MachineLayout` from `tools/assets/gui.py`,
 `SideConfigTab`), in this mod's own colours:
 - the **energy bar** with its FE tooltip, the **progress arrow**, the **status lamp** (working, no power, no tool, no
-  choice, output full);
+  choice, output full, off), the **on/off switch**;
 - the **config tab**: per face (relative to the front) items None / Input / Output / Input & Output, energy on or off,
   auto-eject;
-- the **redstone button**: Ignore redstone, Run with signal, Run without signal (Ground Burst's three);
+- in the config tab, the **redstone modes**: Ignore redstone, Run with a signal, Run without one;
 - no upgrades tab.
 
 ## 6. AE2 pattern providers (`docs/research/ae2_and_autocrafting.md`)
@@ -169,3 +169,5 @@ style with the diagonal stripe (the user's signature).
 | 2026-11-27 | The woodcutter workstations are in (the user: "The woodcutter workstations can be supported too"). |
 | 2026-11-27 | The tool row is 9 slots, and any one Chipped bench covers all of Chipped on 1.20.1 too (the user: "We will do your recommendation"): a pack with every covered mod needs at most 9 tools (Rechiseled, one `chisel` mod, Chipped, Builder's Delight, Architect's Chisel, the stonecutter, three woodcutters). |
 | 2026-11-27 | The screen: 176 x 222 (a double chest's), Ground Burst's gunmetal with this mod's stone-blue accent (`tools/gui.py`): energy bar down the left, input, arrow, two outputs and a picture of the chosen variant along the top, the search box and a 7 x 3 grid of block pictures with a scroll bar, the 9 tool slots, the inventory. The groups reach clients in a packet (on joining, after each reload), so the picker needs none of the chisel mods' client data. Groups are "one way" for workstation recipes (the stonecutter: the input's results, with their counts) and any-to-any for chisel groups. |
+| 2026-11-27 | After the user's first look: "I can't palce the chisel in the tool slot? Only the stonecutter" (the chisel mods' readers weren't in yet: Rechiseled's added first, it is the user's 26.3 instance's); "remove the preview output on the right side"; "have the search section will all the possible inputs, prior to placing in an input is confusing" (the grid now shows only the input's groups, and asks for a block when the input is empty); "we need like an on and off switch in the GUI, and move redstone UI into the config panel" (an on/off button by the outputs: off, it holds its input and takes no jobs, so a choice can be changed first; the three redstone modes are buttons in the config tab); "I did not mean copy it's look and style of their GUI ... this GUI looks terrible" (redrawn in Minecraft's own container style: light grey, bevelled slots, stonecutter-like tiles, the chosen one pressed with a green edge). |
+| 2026-11-27 | Rechiseled loads no recipes in the GameTest server, so its check runs in the Lab (a real game): 64 andesite into 64 of its first variant. |

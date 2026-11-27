@@ -105,7 +105,14 @@ configurations {
 
 dependencies {
     // The chisel mods and AE2 the machine works with (all optional): compiled against, never required; -PwithX runs
-    // them in the dev runs (DESIGN.md §2, §6). Filled in with the research's coordinates.
+    // them in the dev runs (DESIGN.md §2, §6).
+    compileOnly "maven.modrinth:rechiseled:${rechiseled_version}"
+    if (providers.gradleProperty('withRechiseled').isPresent()) {
+        localRuntime "maven.modrinth:rechiseled:${rechiseled_version}"
+        localRuntime "maven.modrinth:supermartijn642s-core-lib:${supermartijn_core_version}"
+        localRuntime "maven.modrinth:supermartijn642s-config-lib:${supermartijn_config_version}"
+        localRuntime "maven.modrinth:fusion-connected-textures:${fusion_version}"
+    }
     // Shader packs (optional at runtime): -PwithIris runs Iris and Sodium in the dev client.
     if (providers.gradleProperty('withIris').isPresent()) {
         localRuntime "maven.modrinth:iris:${iris_version}"

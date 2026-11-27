@@ -25,6 +25,7 @@ for run in "$@"; do
     extra) args="-PwithSodiumExtra" ;;
     irisstable) args="-PwithIris -PirisStable -PirisPack=complementary" ;;
     dh) args="-PwithDH" ;;
+    rechiseled) args="-PwithRechiseled" ;;
     pack) args="-PwithPack" ;;
     *) echo "unknown run $run"; continue ;;
   esac

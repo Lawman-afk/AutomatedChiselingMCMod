@@ -1,8 +1,10 @@
-"""The Chiseling Machine's GUI texture (textures/gui/chiseler.png), in the style of Ground Burst's machine screens:
-riveted gunmetal panels, recessed slots, a gauge behind dark glass; this mod's accent is a cool stone blue.
+"""The Chiseling Machine's GUI textures, in Minecraft's own style (the light grey of its containers, bevelled slots,
+the stonecutter's tiles, the creative tab's scroll bar):
 
-The window is 176 x 222 at (0,0); sprites sit right of it (x >= 180). Every position here is mirrored in
-dev.automatedchiseling.client.ChiselerLayout (Java): change both together.
+    textures/gui/chiseler.png     the window (176 x 222 at 0,0) and its sprites (x >= 180)
+    textures/gui/side_config.png  the config tab: collapsed, open, and its widgets
+
+Every position here is mirrored in the Java screen (ChiselingMachineScreen, SideConfigTab): change both together.
 
     python tools/gui.py
 """
@@ -12,7 +14,7 @@ from pathlib import Path
 
 from PIL import Image
 
-OUT = Path(__file__).resolve().parents[1] / "src/main/resources/assets/automatedchiseling/textures/gui/chiseler.png"
+GUI = Path(__file__).resolve().parents[1] / "src/main/resources/assets/automatedchiseling/textures/gui"
 
 
 def hexc(h: str, a: int = 255) -> tuple[int, int, int, int]:
@@ -20,37 +22,41 @@ def hexc(h: str, a: int = 255) -> tuple[int, int, int, int]:
     return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), a)
 
 
-# Ramps, dark to light: outline, deep, shadow, base, light, highlight, shine.
-PANEL = [hexc(h) for h in ("#14171b", "#23272c", "#33383e", "#4a5058", "#5f666e", "#777e86", "#9aa0a8")]
-GLASS = [hexc(h) for h in ("#05080a", "#0a1013", "#10181c", "#162126", "#1e2c33", "#2a3c44", "#3c525c")]
-# The accent: stone blue (energy bar, progress arrow, the chosen variant's frame).
-ACCENT = [hexc(h) for h in ("#0d2236", "#173a5a", "#22547e", "#2f6fa2", "#4a8cc0", "#74abd6", "#a9cdea")]
-REDSTONE = [hexc(h) for h in ("#3a0606", "#5c0b0b", "#8a1212", "#b81c1c", "#e02c2c", "#ff5a4a", "#ff9a8a")]
-OUTLINE, DEEP, SHADOW, BASE, LIGHT, HIGHLIGHT, SHINE = range(7)
+# Minecraft's container colours.
+BLACK = hexc("#000000")
+PANEL = hexc("#c6c6c6")
+WHITE = hexc("#ffffff")
+SHADE = hexc("#555555")
+SLOT = hexc("#8b8b8b")
+SLOT_DARK = hexc("#373737")
+BUTTON = hexc("#a8a8a8")
+BUTTON_HI = hexc("#d8d8d8")
+# The energy bar: FE's usual red, brighter toward the top.
+ENERGY = [hexc(h) for h in ("#5a0c0c", "#8a1414", "#b81e1e", "#d83030", "#f04a4a", "#ff7a6a")]
+REDSTONE = [hexc(h) for h in ("#5c0b0b", "#8a1212", "#b81c1c", "#e02c2c", "#ff5a4a", "#ff9a8a")]
+GREEN = [hexc(h) for h in ("#1c4a1c", "#2c7a2c", "#3caa3c", "#5cd65c", "#9af09a")]
+CHOSEN = hexc("#3caa3c")
 
 W, H = 176, 222
-# Layout (mirrored in ChiselerLayout.java).
-TITLE = (8, 6)
-STATUS = (160, 6, 8, 8)
-ENERGY = (8, 18, 14, 88)            # frame; the fill is 12 x 86 inside it
-INPUT = (28, 18)
-PROGRESS = (48, 19, 22, 16)
+# The window's layout (mirrored in ChiselingMachineScreen and ChiselingMachineMenu).
+ENERGY_BAR = (8, 18, 12, 88)        # frame; the fill is 10 x 86 inside it
+INPUT = (26, 18)
+ARROW = (46, 19, 22, 15)
 OUTPUTS = [(72, 18), (90, 18)]
-TARGET = (114, 18)                  # the choice for the current input, shown as a picture
-REDSTONE_BUTTON = (151, 18, 18, 18)
-SEARCH = (28, 40, 128, 12)
-GRID = (28, 54, 7, 3)               # x, y, columns, rows of 18 px cells
-SCROLL = (158, 54, 10, 54)
-TOOLS = (8, 114, 9)                 # x, y, count
-SEAM_Y = 136
-INVENTORY = (8, 140)
-# Sprites.
-ENERGY_FILL = (180, 0)              # 12 x 86
-PROGRESS_FILL = (196, 0)            # 22 x 16
-THUMB = (196, 20)                   # 8 x 15; the disabled one beside it at +10
-CHOSEN_FRAME = (196, 40)            # 18 x 18
-HOVER_FRAME = (216, 40)             # 18 x 18
-REDSTONE_ICONS = (180, 90)          # 3 x 16 x 16
+LAMP = (134, 23, 8, 8)
+POWER = (150, 18, 18, 18)
+SEARCH = (26, 40, 128, 12)
+GRID = (26, 54, 7, 3)               # x, y, columns, rows of 18 px tiles
+SCROLL = (156, 54, 12, 54)
+TOOLS = (7, 113, 9)                 # first slot's frame x, y, and how many
+INVENTORY = (7, 139)                # first slot's frame
+# Sprites in chiseler.png.
+ENERGY_FILL = (180, 0)              # 10 x 86
+ARROW_FILL = (196, 0)               # 22 x 15
+THUMB = (196, 20)                   # 12 x 15; the disabled one at +14
+TILE = (180, 90)                    # 18 x 18 each: plain, hovered, chosen
+POWER_ICON = (180, 112)             # 16 x 16 each: on, off
+LAMP_SPRITE = (216, 112)            # 8 x 8 each: off (unlit)
 
 
 class Tex:
@@ -58,105 +64,73 @@ class Tex:
         self.img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
         self.p = self.img.load()
 
-    def px(self, x: int, y: int, c) -> None:
+    def px(self, x, y, c):
         self.p[x, y] = c
 
-    def rect(self, x: int, y: int, w: int, h: int, c) -> None:
+    def rect(self, x, y, w, h, c):
         for yy in range(y, y + h):
             for xx in range(x, x + w):
                 self.p[xx, yy] = c
 
-    def hline(self, x: int, y: int, w: int, c) -> None:
+    def hline(self, x, y, w, c):
         self.rect(x, y, w, 1, c)
 
-    def vline(self, x: int, y: int, h: int, c) -> None:
+    def vline(self, x, y, h, c):
         self.rect(x, y, 1, h, c)
 
-    def outline(self, x: int, y: int, w: int, h: int, c) -> None:
-        self.hline(x, y, w, c)
-        self.hline(x, y + h - 1, w, c)
-        self.vline(x, y, h, c)
-        self.vline(x + w - 1, y, h, c)
+
+def panel(t: Tex, x: int, y: int, w: int, h: int) -> None:
+    """Minecraft's container panel: a black outline with cut corners, white top-left, grey bottom-right."""
+    t.rect(x + 1, y + 1, w - 2, h - 2, PANEL)
+    t.hline(x + 2, y, w - 4, BLACK)
+    t.hline(x + 2, y + h - 1, w - 4, BLACK)
+    t.vline(x, y + 2, h - 4, BLACK)
+    t.vline(x + w - 1, y + 2, h - 4, BLACK)
+    t.px(x + 1, y + 1, BLACK)
+    t.px(x + w - 2, y + 1, BLACK)
+    t.px(x + 1, y + h - 2, BLACK)
+    t.px(x + w - 2, y + h - 2, BLACK)
+    t.hline(x + 2, y + 1, w - 5, WHITE)
+    t.hline(x + 2, y + 2, w - 6, WHITE)
+    t.vline(x + 1, y + 2, h - 5, WHITE)
+    t.vline(x + 2, y + 2, h - 6, WHITE)
+    t.hline(x + 3, y + h - 2, w - 5, SHADE)
+    t.hline(x + 4, y + h - 3, w - 6, SHADE)
+    t.vline(x + w - 2, y + 3, h - 5, SHADE)
+    t.vline(x + w - 3, y + 4, h - 6, SHADE)
+    t.px(x + w - 3, y + 2, PANEL)
+    t.px(x + 2, y + h - 3, PANEL)
 
 
-def rivet(t: Tex, x: int, y: int) -> None:
-    t.px(x, y, PANEL[HIGHLIGHT])
-    t.px(x + 1, y, PANEL[LIGHT])
-    t.px(x, y + 1, PANEL[LIGHT])
-    t.px(x + 1, y + 1, PANEL[OUTLINE])
-
-
-def window(t: Tex) -> None:
-    t.rect(0, 0, W, H, PANEL[BASE])
-    t.outline(0, 0, W, H, PANEL[OUTLINE])
-    t.hline(1, 1, W - 2, PANEL[HIGHLIGHT])
-    t.vline(1, 1, H - 2, PANEL[LIGHT])
-    t.hline(1, H - 2, W - 2, PANEL[DEEP])
-    t.vline(W - 2, 1, H - 2, PANEL[DEEP])
-    t.rect(3, 3, W - 6, 13, PANEL[SHADOW])         # header strip
-    t.hline(3, 16, W - 6, PANEL[LIGHT])
-    # The seam over the player's inventory, and its darker section.
-    t.hline(3, SEAM_Y, W - 6, PANEL[OUTLINE])
-    t.hline(3, SEAM_Y + 1, W - 6, PANEL[LIGHT])
-    t.rect(3, SEAM_Y + 2, W - 6, H - SEAM_Y - 5, PANEL[SHADOW + 0])
-    t.rect(3, SEAM_Y + 2, W - 6, H - SEAM_Y - 5, PANEL[BASE - 0])
-    t.hline(3, SEAM_Y + 2, W - 6, PANEL[SHADOW])
-    for x, y in ((4, 18), (W - 6, 18), (4, H - 6), (W - 6, H - 6), (4, SEAM_Y - 4), (W - 6, SEAM_Y - 4)):
-        rivet(t, x, y)
-
-
-def slot(t: Tex, x: int, y: int) -> None:
-    """A recessed 18 x 18 slot (the item sits at x+1, y+1)."""
-    t.rect(x, y, 18, 18, PANEL[DEEP])
-    t.hline(x, y, 18, PANEL[OUTLINE])
-    t.vline(x, y, 18, PANEL[OUTLINE])
-    t.hline(x + 1, y + 17, 17, PANEL[LIGHT])
-    t.vline(x + 17, y + 1, 17, PANEL[LIGHT])
-    t.rect(x + 1, y + 1, 16, 16, PANEL[DEEP])
+def slot(t: Tex, x: int, y: int, w: int = 18, h: int = 18) -> None:
+    """A slot (the item sits at x+1, y+1): dark top-left edge, white bottom-right, grey inside."""
+    t.rect(x, y, w, h, SLOT)
+    t.hline(x, y, w - 1, SLOT_DARK)
+    t.vline(x, y, h - 1, SLOT_DARK)
+    t.hline(x + 1, y + h - 1, w - 1, WHITE)
+    t.vline(x + w - 1, y + 1, h - 1, WHITE)
 
 
 def tool_slot(t: Tex, x: int, y: int) -> None:
-    """A tool slot: a slot with a faint chisel drawn in it, so players know what goes there."""
+    """A tool slot: a slot with a faint chisel in it, so players know what goes there."""
     slot(t, x, y)
-    ghost = PANEL[SHADOW]
-    for i in range(7):                              # the blade, corner to corner
+    ghost = hexc("#7b7b7b")
+    for i in range(7):
         t.px(x + 5 + i, y + 12 - i, ghost)
         t.px(x + 6 + i, y + 12 - i, ghost)
-    t.rect(x + 4, y + 12, 3, 2, ghost)               # the handle's end
-    t.px(x + 13, y + 4, ghost)
+    t.rect(x + 4, y + 12, 3, 2, ghost)
 
 
-def gauge(t: Tex, x: int, y: int, w: int, h: int) -> None:
-    t.rect(x - 1, y - 1, w + 2, h + 2, PANEL[OUTLINE])
-    t.rect(x, y, w, h, GLASS[BASE])
-    for yy in range(y + h - 1, y, -6):
-        t.px(x, yy, GLASS[HIGHLIGHT])
-        t.px(x + w - 1, yy, GLASS[HIGHLIGHT])
-    t.hline(x, y, w, GLASS[SHINE])
-    t.hline(x - 1, y + h + 1, w + 2, PANEL[LIGHT])
-
-
-def field(t: Tex, x: int, y: int, w: int, h: int) -> None:
-    """The search box's well (the text box draws its own text)."""
-    t.rect(x, y, w, h, GLASS[DEEP])
-    t.outline(x, y, w, h, PANEL[OUTLINE])
-    t.hline(x + 1, y + h - 1, w - 1, PANEL[LIGHT])
-
-
-def grid(t: Tex) -> None:
-    gx, gy, cols, rows = GRID
-    t.rect(gx - 1, gy - 1, cols * 18 + 2, rows * 18 + 2, PANEL[OUTLINE])
-    for r in range(rows):
-        for c in range(cols):
-            x, y = gx + c * 18, gy + r * 18
-            t.rect(x, y, 18, 18, GLASS[DEEP] if (r + c) % 2 == 0 else GLASS[BASE])
-    sx, sy, sw, sh = SCROLL
-    t.rect(sx, sy, sw, sh, PANEL[DEEP])
-    t.outline(sx, sy, sw, sh, PANEL[OUTLINE])
-    t.hline(sx + 1, sy + sh - 1, sw - 1, PANEL[LIGHT])
+def raised(t: Tex, x: int, y: int, w: int, h: int, face=BUTTON, light=BUTTON_HI, dark=SHADE) -> None:
+    t.rect(x, y, w, h, face)
+    t.hline(x, y, w - 1, light)
+    t.vline(x, y, h - 1, light)
+    t.hline(x, y + h - 1, w, dark)
+    t.vline(x + w - 1, y, h, dark)
 
 
 def arrow_mask(w: int, h: int) -> list[tuple[int, int]]:
+    """The furnace's arrow: a shaft, then a head."""
     pts, mid = [], h // 2
     for x in range(w):
         if x < w - 8:
@@ -167,126 +141,167 @@ def arrow_mask(w: int, h: int) -> list[tuple[int, int]]:
     return pts
 
 
-def progress_track(t: Tex) -> None:
-    x, y, w, h = PROGRESS
-    mask = arrow_mask(w, h)
-    for ax, ay in mask:
-        t.px(x + ax, y + ay, PANEL[DEEP])
-    for ax, ay in mask:
-        if (ax, ay - 1) not in mask:
-            t.px(x + ax, y + ay, PANEL[OUTLINE])
-
-
-def progress_fill(t: Tex) -> None:
-    x0, y0 = PROGRESS_FILL
-    w, h = PROGRESS[2], PROGRESS[3]
-    mask = arrow_mask(w, h)
-    for ax, ay in mask:
-        t.px(x0 + ax, y0 + ay, ACCENT[LIGHT] if ((ax + ay) // 3) % 2 == 0 else ACCENT[BASE])
-    for ax, ay in mask:
-        if (ax, ay - 1) not in mask:
-            t.px(x0 + ax, y0 + ay, ACCENT[SHINE])
-
-
-def energy_fill(t: Tex) -> None:
-    """Segmented bars (2 px on, 1 off), brighter toward the top."""
-    x0, y0 = ENERGY_FILL
-    n = ENERGY[3] - 2
-    for yy in range(n):
-        if yy % 3 == 2:
+def power_icon(t: Tex, x: int, y: int, ramp) -> None:
+    """The power symbol (a broken ring with a bar through its gap)."""
+    import math
+    for a in range(0, 360, 4):
+        if 300 < a or a < 60:
             continue
-        k = 1 - yy / (n - 1)
-        c = ACCENT[3 + round(k * 3)]
-        t.hline(x0, y0 + yy, 12, c)
-        t.px(x0, y0 + yy, ACCENT[SHADOW])
-        t.px(x0 + 11, y0 + yy, ACCENT[SHADOW])
+        r = math.radians(a)
+        for rr in (5.0, 5.8):
+            px, py = x + 8 + rr * math.sin(r), y + 8.5 - rr * math.cos(r)
+            t.px(int(round(px)), int(round(py)), ramp[2])
+    t.rect(x + 7, y + 2, 2, 7, ramp[3])
+    t.px(x + 7, y + 2, ramp[4])
 
 
-def lamp_bezel(t: Tex) -> None:
-    x, y, w, h = STATUS
-    t.outline(x - 2, y - 2, w + 4, h + 4, PANEL[OUTLINE])
-    t.rect(x - 1, y - 1, w + 2, h + 2, PANEL[HIGHLIGHT])
-    t.rect(x, y, w, h, GLASS[BASE])
-
-
-def button(t: Tex, x: int, y: int, w: int, h: int) -> None:
-    t.rect(x, y, w, h, PANEL[LIGHT])
-    t.hline(x, y, w, PANEL[SHINE])
-    t.vline(x, y, h, PANEL[HIGHLIGHT])
-    t.hline(x, y + h - 1, w, PANEL[SHADOW])
-    t.vline(x + w - 1, y, h, PANEL[SHADOW])
-    t.outline(x, y, w, h, PANEL[OUTLINE])
-
-
-def thumb(t: Tex, x: int, y: int, ramp) -> None:
-    t.rect(x, y, 8, 15, ramp[BASE])
-    t.hline(x, y, 8, ramp[SHINE])
-    t.vline(x, y, 15, ramp[HIGHLIGHT])
-    t.hline(x, y + 14, 8, ramp[DEEP])
-    t.vline(x + 7, y, 15, ramp[DEEP])
-    for yy in (5, 7, 9):
-        t.hline(x + 2, y + yy, 4, ramp[SHADOW])
-
-
-def frame(t: Tex, x: int, y: int, c, inner) -> None:
-    t.outline(x, y, 18, 18, c)
-    t.outline(x + 1, y + 1, 16, 16, inner)
-
-
-def redstone_icons(t: Tex) -> None:
-    """Ignore (dust, crossed out), run with a signal (a lit torch), run without (an unlit torch)."""
-    x0, y0 = REDSTONE_ICONS
-    # Ignore: a dust blob with a grey slash.
-    for (dx, dy) in [(6, 6), (7, 6), (8, 6), (5, 7), (6, 7), (7, 7), (8, 7), (9, 7), (6, 8), (7, 8), (8, 8), (9, 8), (7, 9), (8, 9),
-                     (3, 9), (4, 9), (11, 5), (12, 6), (4, 4), (10, 10), (11, 10)]:
-        t.px(x0 + dx, y0 + dy, REDSTONE[LIGHT])
-    for i in range(12):
-        t.px(x0 + 2 + i, y0 + 13 - i, PANEL[SHINE])
-    for k, lit in ((1, True), (2, False)):
-        x = x0 + k * 16
-        t.rect(x + 7, y0 + 6, 2, 8, hexc("#6b4a2a"))
-        t.vline(x + 7, y0 + 6, 8, hexc("#8a643a"))
-        head = REDSTONE[HIGHLIGHT] if lit else REDSTONE[SHADOW]
-        t.rect(x + 6, y0 + 3, 4, 3, head)
-        if lit:
-            t.px(x + 7, y0 + 2, REDSTONE[SHINE])
-            t.px(x + 4, y0 + 4, REDSTONE[LIGHT])
-            t.px(x + 11, y0 + 4, REDSTONE[LIGHT])
-
-
-def build() -> None:
+def window() -> None:
     t = Tex(256, 256)
-    window(t)
-    gauge(t, ENERGY[0] + 1, ENERGY[1] + 1, ENERGY[2] - 2, ENERGY[3] - 2)
+    panel(t, 0, 0, W, H)
+    ex, ey, ew, eh = ENERGY_BAR
+    slot(t, ex, ey, ew, eh)
+    t.rect(ex + 1, ey + 1, ew - 2, eh - 2, SLOT_DARK)
     slot(t, *INPUT)
-    progress_track(t)
+    for ax, ay in arrow_mask(ARROW[2], ARROW[3]):
+        t.px(ARROW[0] + ax, ARROW[1] + ay, SLOT)
     for x, y in OUTPUTS:
         slot(t, x, y)
-    slot(t, *TARGET)
-    lamp_bezel(t)
-    button(t, *REDSTONE_BUTTON)
-    field(t, *SEARCH)
-    grid(t)
+    slot(t, LAMP[0] - 1, LAMP[1] - 1, LAMP[2] + 2, LAMP[3] + 2)
+    # The search box: black inside a grey edge, as the recipe book's.
+    sx, sy, sw, sh = SEARCH
+    t.rect(sx, sy, sw, sh, SHADE)
+    t.rect(sx + 1, sy + 1, sw - 2, sh - 2, BLACK)
+    # The grid's well, and the scroll bar's track.
+    gx, gy, cols, rows = GRID
+    slot(t, gx - 1, gy - 1, cols * 18 + 2, rows * 18 + 2)
+    t.rect(gx, gy, cols * 18, rows * 18, SLOT_DARK)
+    slot(t, *SCROLL)
+    t.rect(SCROLL[0] + 1, SCROLL[1] + 1, SCROLL[2] - 2, SCROLL[3] - 2, SLOT_DARK)
     tx, ty, n = TOOLS
     for i in range(n):
         tool_slot(t, tx + i * 18, ty)
     ix, iy = INVENTORY
     for r in range(3):
         for c in range(9):
-            slot(t, ix - 1 + c * 18, iy - 1 + r * 18)
+            slot(t, ix + c * 18, iy + r * 18)
     for c in range(9):
-        slot(t, ix - 1 + c * 18, iy + 57)
-    energy_fill(t)
-    progress_fill(t)
-    thumb(t, THUMB[0], THUMB[1], ACCENT)
-    thumb(t, THUMB[0] + 10, THUMB[1], PANEL)
-    frame(t, CHOSEN_FRAME[0], CHOSEN_FRAME[1], ACCENT[SHINE], ACCENT[LIGHT])
-    frame(t, HOVER_FRAME[0], HOVER_FRAME[1], PANEL[SHINE], (255, 255, 255, 60))
+        slot(t, ix + c * 18, iy + 58)
+    # Sprites.
+    fx, fy = ENERGY_FILL
+    for yy in range(eh - 2):
+        k = 1 - yy / (eh - 3)
+        c = ENERGY[min(5, 1 + round(k * 4))]
+        t.hline(fx, fy + yy, ew - 2, c)
+        t.px(fx, fy + yy, ENERGY[0])
+    for ax, ay in arrow_mask(ARROW[2], ARROW[3]):
+        t.px(ARROW_FILL[0] + ax, ARROW_FILL[1] + ay, WHITE)
+    for i, (face, light, dark) in enumerate(((hexc("#c6c6c6"), WHITE, SHADE), (hexc("#a8c8ff"), hexc("#e0ecff"), hexc("#3a5a8a")))):
+        x = THUMB[0] + i * 14
+        raised(t, x, THUMB[1], 12, 15, face if i == 0 else hexc("#9a9a9a"), light if i == 0 else BUTTON, dark)
+    # The grid's tiles: plain (raised, as the stonecutter's), hovered (lighter), chosen (pressed, a green edge).
+    x0, y0 = TILE
+    raised(t, x0, y0, 18, 18)
+    raised(t, x0 + 20, y0, 18, 18, hexc("#c8c8c8"), WHITE, SHADE)
+    t.rect(x0 + 40, y0, 18, 18, hexc("#7a8a7a"))
+    for e in range(18):
+        for c in ((e, 0), (e, 17), (0, e), (17, e)):
+            t.px(x0 + 40 + c[0], y0 + c[1], CHOSEN)
+    t.hline(x0 + 41, y0 + 1, 16, SLOT_DARK)
+    t.vline(x0 + 41, y0 + 1, 16, SLOT_DARK)
+    # The power switch's icons (on: green, off: red), the unlit lamp.
+    power_icon(t, POWER_ICON[0], POWER_ICON[1], [None, None, GREEN[3], GREEN[4], GREEN[4]])
+    power_icon(t, POWER_ICON[0] + 18, POWER_ICON[1], [None, None, REDSTONE[3], REDSTONE[4], REDSTONE[5]])
+    t.rect(LAMP_SPRITE[0], LAMP_SPRITE[1], 8, 8, hexc("#4a4a4a"))
+    t.img.save(GUI / "chiseler.png")
+
+
+# --- the config tab (side_config.png) ----------------------------------------------------------------------------------
+TAB = (0, 0, 24, 26)
+PANEL_AT = (0, 32, 112, 150)
+FACE_FRAME = (120, 0)               # 18 x 18
+FACE_ICON = (140, 0)                # 16 x 16; the front at +20
+CHANNEL_ON = (120, 24)              # 40 x 12; off at +16
+CHECK = (120, 56)                   # 10 x 10 off; on at +12
+ICON_ITEMS = (164, 24)              # 8 x 8; energy at +10
+RS_BUTTON = (120, 70)               # 20 x 20 off; on (pressed) at +22
+RS_ICONS = (164, 70)                # 16 x 16: ignore, with a signal, without
+
+
+def wrench(t: Tex, x: int, y: int) -> None:
+    grey = hexc("#4a4a4a")
+    for i in range(9):
+        t.px(x + 3 + i, y + 12 - i, grey)
+        t.px(x + 4 + i, y + 12 - i, grey)
+    for (dx, dy) in ((11, 2), (12, 2), (13, 3), (13, 4), (10, 3), (12, 5), (11, 4)):
+        t.px(x + dx, y + dy, grey)
+    t.rect(x + 2, y + 12, 3, 3, grey)
+
+
+def redstone_icons(t: Tex) -> None:
+    x0, y0 = RS_ICONS
+    # Ignore: a dust blob, crossed out.
+    for (dx, dy) in [(6, 6), (7, 6), (8, 6), (5, 7), (6, 7), (7, 7), (8, 7), (9, 7), (6, 8), (7, 8), (8, 8), (9, 8), (7, 9), (8, 9),
+                     (3, 9), (4, 9), (11, 5), (12, 6), (4, 4), (10, 10), (11, 10)]:
+        t.px(x0 + dx, y0 + dy, REDSTONE[3])
+    for i in range(12):
+        t.px(x0 + 2 + i, y0 + 13 - i, hexc("#3a3a3a"))
+    for k, lit in ((1, True), (2, False)):
+        x = x0 + k * 16
+        t.rect(x + 7, y0 + 6, 2, 8, hexc("#6b4a2a"))
+        t.vline(x + 7, y0 + 6, 8, hexc("#8a643a"))
+        t.rect(x + 6, y0 + 3, 4, 3, REDSTONE[4] if lit else REDSTONE[1])
+        if lit:
+            t.px(x + 7, y0 + 2, REDSTONE[5])
+            t.px(x + 4, y0 + 4, REDSTONE[3])
+            t.px(x + 11, y0 + 4, REDSTONE[3])
+
+
+def side_config() -> None:
+    t = Tex(256, 256)
+    # The collapsed tab: a panel's right part, open on its left where it meets the window.
+    tx, ty, tw, th = TAB
+    panel(t, tx, ty, tw, th)
+    t.rect(tx, ty + 2, 3, th - 4, PANEL)
+    wrench(t, tx + 4, ty + 5)
+    px, py, pw, ph = PANEL_AT
+    panel(t, px, py, pw, ph)
+    t.rect(px, py + 2, 3, ph - 4, PANEL)
+    wrench(t, px + 3, py + 3)
+    t.hline(px + 6, py + 104, pw - 12, SHADE)
+    t.hline(px + 6, py + 105, pw - 12, WHITE)
+    # Face frame and icons (a block's face; the front with a window).
+    slot(t, *FACE_FRAME)
+    ix, iy = FACE_ICON
+    t.rect(ix, iy, 16, 16, hexc("#9a9a9a"))
+    t.rect(ix + 20, iy, 16, 16, hexc("#9a9a9a"))
+    t.rect(ix + 24, iy + 4, 8, 8, hexc("#5a7aa0"))
+    raised(t, CHANNEL_ON[0], CHANNEL_ON[1], 40, 12, hexc("#d8d8d8"), WHITE, SHADE)
+    raised(t, CHANNEL_ON[0], CHANNEL_ON[1] + 16, 40, 12)
+    cx, cy = CHECK
+    slot(t, cx, cy, 10, 10)
+    slot(t, cx + 12, cy, 10, 10)
+    for (dx, dy) in ((2, 5), (3, 6), (4, 7), (5, 6), (6, 5), (7, 4), (7, 3)):
+        t.px(cx + 12 + dx, cy + dy, BLACK)
+    # Items (a little chest) and energy (a bolt) icons.
+    ax, ay = ICON_ITEMS
+    t.rect(ax, ay + 2, 8, 6, hexc("#9a6a2a"))
+    t.hline(ax, ay + 4, 8, hexc("#5a3a10"))
+    t.px(ax + 3, ay + 4, hexc("#d8d8d8"))
+    for (dx, dy) in ((5, 0), (4, 1), (3, 2), (2, 3), (3, 3), (4, 3), (5, 3), (4, 4), (3, 5), (2, 6), (1, 7)):
+        t.px(ax + 10 + dx, ay + dy, hexc("#e8b020"))
+    rx, ry = RS_BUTTON
+    raised(t, rx, ry, 20, 20)
+    t.rect(rx + 22, ry, 20, 20, hexc("#8a8a8a"))
+    t.hline(rx + 22, ry, 20, SHADE)
+    t.vline(rx + 22, ry, 20, SHADE)
+    t.hline(rx + 23, ry + 19, 19, WHITE)
+    t.vline(rx + 41, ry + 1, 19, WHITE)
     redstone_icons(t)
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    t.img.save(OUT)
-    print(f"wrote {OUT}")
+    t.img.save(GUI / "side_config.png")
 
 
 if __name__ == "__main__":
-    build()
+    GUI.mkdir(parents=True, exist_ok=True)
+    window()
+    side_config()
+    print(f"wrote {GUI}")

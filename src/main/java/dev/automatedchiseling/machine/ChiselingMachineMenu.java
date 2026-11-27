@@ -17,11 +17,13 @@ import net.minecraft.world.item.ItemStack;
  * redstone mode, status, side config, progress). Buttons arrive as menu button ids (Ground Burst's scheme).
  */
 public class ChiselingMachineMenu extends AbstractContainerMenu {
-    public static final int BUTTON_REDSTONE = 0, BUTTON_AUTO_EJECT = 1;
+    public static final int BUTTON_REDSTONE = 0, BUTTON_AUTO_EJECT = 1, BUTTON_POWER = 2;
+    /** + redstone mode ordinal: that mode. */
+    public static final int BUTTON_REDSTONE_SET = 3;
     /** + face ordinal: next item mode, previous item mode, toggle energy. */
     public static final int BUTTON_ITEMS_NEXT = 10, BUTTON_ITEMS_PREV = 20, BUTTON_ENERGY = 30;
     // Slot positions (mirrored in tools/gui.py).
-    public static final int TOOLS_X = 8, TOOLS_Y = 114, INPUT_X = 28, INPUT_Y = 18, OUTPUT_X = 72, OUTPUT_Y = 18, INVENTORY_X = 8, INVENTORY_Y = 140;
+    public static final int TOOLS_X = 7, TOOLS_Y = 113, INPUT_X = 26, INPUT_Y = 18, OUTPUT_X = 72, OUTPUT_Y = 18, INVENTORY_X = 8, INVENTORY_Y = 140;
 
     private final ChiselingMachineBlockEntity machine;
     private final ContainerData data;
@@ -77,6 +79,10 @@ public class ChiselingMachineMenu extends AbstractContainerMenu {
         return MachineStatus.byId(this.data.get(ChiselingMachineBlockEntity.DATA_STATUS));
     }
 
+    public boolean enabled() {
+        return this.data.get(ChiselingMachineBlockEntity.DATA_ENABLED) != 0;
+    }
+
     public int progress() {
         return this.data.get(ChiselingMachineBlockEntity.DATA_PROGRESS);
     }
@@ -91,6 +97,14 @@ public class ChiselingMachineMenu extends AbstractContainerMenu {
     public boolean clickMenuButton(Player player, int id) {
         if (id == BUTTON_REDSTONE) {
             this.machine.cycleRedstoneMode();
+            return true;
+        }
+        if (id == BUTTON_POWER) {
+            this.machine.setEnabled(!this.machine.enabled());
+            return true;
+        }
+        if (id >= BUTTON_REDSTONE_SET && id < BUTTON_REDSTONE_SET + RedstoneMode.values().length) {
+            this.machine.setRedstoneMode(RedstoneMode.values()[id - BUTTON_REDSTONE_SET]);
             return true;
         }
         if (id == BUTTON_AUTO_EJECT) {

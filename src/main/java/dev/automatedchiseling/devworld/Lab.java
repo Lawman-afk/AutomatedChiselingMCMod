@@ -75,6 +75,9 @@ public final class Lab {
     private static int waited, shot, ground;
     private static List<View> views = List.of();
     private static final List<String> checks = new ArrayList<>();
+    /** With Rechiseled: the machine at work and what it was set to make. */
+    private static BlockPos rechiseledWork;
+    private static net.minecraft.world.item.Item rechiseledTarget;
 
     private Lab() {}
 
@@ -126,7 +129,7 @@ public final class Lab {
         int step = t / EACH;
         if (step > 1 && step - 2 < views.size()) {
             View v = views.get(step - 2);
-            if (v.name().startsWith("screen") && mc.gui.screen() instanceof ChiselingMachineScreen s) {
+            if (v.name().startsWith("screen") && !v.name().equals("screen_config") && !v.name().equals("screen_ahead") && mc.gui.screen() instanceof ChiselingMachineScreen s) {
                 check(s.cellsShown() > 0, "the " + v.name() + " picture's grid shows blocks (" + s.cellsShown() + ")");
             }
             Screenshot.grab(mc.gameDirectory, "lab_" + v.name() + ".png", mc.gameRenderer.mainRenderTarget(), 1,
@@ -166,6 +169,15 @@ public final class Lab {
             }
         }
         check(bricks > 0, "the hopper line chiseled stone into stone bricks in the chest (" + bricks + ")");
+        if (rechiseledWork != null) {
+            int made = 0;
+            if (level.getBlockEntity(rechiseledWork) instanceof ChiselingMachineBlockEntity w && rechiseledTarget != null) {
+                for (int slot : new int[] {ChiselingMachineBlockEntity.OUTPUT_A, ChiselingMachineBlockEntity.OUTPUT_B}) {
+                    made += w.inventory().getItem(slot).is(rechiseledTarget) ? w.inventory().getItem(slot).getCount() : 0;
+                }
+            }
+            check(made == 64, "Rechiseled: 64 andesite became 64 " + rechiseledTarget + " (" + made + ")");
+        }
         boolean ok = checks.stream().allMatch(c -> c.startsWith("PASS"));
         for (String c : checks) {
             AutomatedChiseling.LOGGER.info("Lab check: {}", c);
@@ -218,13 +230,56 @@ public final class Lab {
 
         sign(level, 0, y, 1, "Chisel Lab", "Chiseling Machines", "with a stonecutter", "in the tool row");
 
+        // With Rechiseled: a machine with its chisel, andesite in the input, no choice yet.
+        BlockPos rechiseled = new BlockPos(AHEAD.getX() + 5, y, AHEAD.getZ());
+        boolean withRechiseled = net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(
+                net.minecraft.resources.Identifier.fromNamespaceAndPath("rechiseled", "chisel"));
+        if (withRechiseled) {
+            ChiselingMachineBlockEntity r = machine(level, rechiseled);
+            r.inventory().setItem(1, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(
+                    net.minecraft.resources.Identifier.fromNamespaceAndPath("rechiseled", "chisel"))));
+            r.inventory().setItem(ChiselingMachineBlockEntity.INPUT, new ItemStack(Items.ANDESITE, 64));
+            sign(level, rechiseled.getX(), y, rechiseled.getZ() - 2, "Rechiseled:", "its chisel in the", "tool row; andesite", "waits for a choice");
+            // And one at work: its first andesite variant chosen, a stack of andesite in (the check in finish).
+            BlockPos work = rechiseled.east(3);
+            ChiselingMachineBlockEntity w = machine(level, work);
+            w.inventory().setItem(1, r.inventory().getItem(1).copy());
+            var groups = dev.automatedchiseling.variant.Variants.server().groupsFor(Items.ANDESITE, List.of("rechiseled"));
+            if (!groups.isEmpty()) {
+                var g = groups.getFirst();
+                rechiseledTarget = g.members().stream().filter(i -> i != Items.ANDESITE
+                        && !net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(i).getPath().matches(".*(slab|stairs).*")).findFirst().orElse(null);
+                if (rechiseledTarget != null) {
+                    w.choose(g.key(), rechiseledTarget);
+                }
+            }
+            w.inventory().setItem(ChiselingMachineBlockEntity.INPUT, new ItemStack(Items.ANDESITE, 64));
+            rechiseledWork = work;
+            sign(level, work.getX(), y, work.getZ() - 2, "Rechiseled:", "andesite chiseled", "into its first", "variant");
+        }
+
         Vec3 front = new Vec3(2.5, y + 2.6, 1.5);
-        views = List.of(
+        List<View> list = new ArrayList<>(List.of(
                 new View("machines", front, 0f, 30f, mc -> {}),
                 new View("screen_line", new Vec3(line.getX() + 0.5, y + 1.62, line.getZ() - 2.5), 0f, 25f, mc -> open(mc, line, null)),
                 new View("screen_ahead", new Vec3(ahead.getX() + 0.5, y + 1.62, ahead.getZ() - 2.5), 0f, 25f, mc -> open(mc, ahead, null)),
                 new View("screen_granite", new Vec3(ahead.getX() + 0.5, y + 1.62, ahead.getZ() - 2.5), 0f, 25f,
-                        mc -> open(mc, ahead, new ItemStack(Items.GRANITE, 32))));
+                        mc -> open(mc, ahead, new ItemStack(Items.GRANITE, 32))),
+                new View("screen_config", new Vec3(ahead.getX() + 0.5, y + 1.62, ahead.getZ() - 2.5), 0f, 25f, mc -> {
+                    ChiselingMachineScreen.setConfigTabOpen(true);
+                    open(mc, ahead, null);
+                }),
+                new View("screen_off", new Vec3(line.getX() + 0.5, y + 1.62, line.getZ() - 2.5), 0f, 25f, mc -> {
+                    ChiselingMachineScreen.setConfigTabOpen(false);
+                    MinecraftServer s = mc.getSingleplayerServer();
+                    s.execute(() -> ((ChiselingMachineBlockEntity) s.overworld().getBlockEntity(line)).setEnabled(false));
+                    open(mc, line, null);
+                })));
+        if (withRechiseled) {
+            list.add(new View("screen_rechiseled", new Vec3(rechiseled.getX() + 0.5, y + 1.62, rechiseled.getZ() - 2.5), 0f, 25f,
+                    mc -> open(mc, rechiseled, null)));
+        }
+        views = list;
     }
 
     /** A machine facing the spawn (north), a stonecutter in its tool row, its buffer full. */

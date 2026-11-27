@@ -62,7 +62,7 @@ public class ChiselingMachineBlockEntity extends BlockEntity implements MenuProv
 
     // Menu data slots (shorts on the wire: 32-bit values take two).
     public static final int DATA_ENERGY_LO = 0, DATA_ENERGY_HI = 1, DATA_CAPACITY_LO = 2, DATA_CAPACITY_HI = 3, DATA_REDSTONE = 4,
-            DATA_STATUS = 5, DATA_SIDE_ITEMS = 6, DATA_SIDE_FLAGS = 7, DATA_PROGRESS = 8, DATA_COUNT = 9;
+            DATA_STATUS = 5, DATA_SIDE_ITEMS = 6, DATA_SIDE_FLAGS = 7, DATA_PROGRESS = 8, DATA_ENABLED = 9, DATA_COUNT = 10;
 
     private final MachineEnergy energy = new MachineEnergy(ENERGY_CAPACITY, ENERGY_INPUT, 0, this::setChanged);
     private final MachineInventory inventory = new MachineInventory(SLOTS, this::isItemValid, slot -> setChanged(), this::slotLimit);
@@ -70,6 +70,8 @@ public class ChiselingMachineBlockEntity extends BlockEntity implements MenuProv
     /** What pipes see through a face, by item mode (NONE: nothing). */
     private final AutomationView[] automation = new AutomationView[SideConfig.ItemMode.values().length];
     private RedstoneMode redstoneMode = RedstoneMode.IGNORE;
+    /** The screen's on/off switch: off, it does nothing (to change a choice before more comes in). */
+    private boolean enabled = true;
     private MachineStatus status = MachineStatus.IDLE;
     private int progress;
     private int idleTicks = ACTIVE_LINGER;
@@ -97,6 +99,7 @@ public class ChiselingMachineBlockEntity extends BlockEntity implements MenuProv
                 case DATA_SIDE_ITEMS -> sides.packItems();
                 case DATA_SIDE_FLAGS -> sides.packFlags();
                 case DATA_PROGRESS -> progress;
+                case DATA_ENABLED -> enabled ? 1 : 0;
                 default -> 0;
             };
         }
@@ -261,7 +264,11 @@ public class ChiselingMachineBlockEntity extends BlockEntity implements MenuProv
 
     public void serverTick(ServerLevel level) {
         boolean active;
-        if (redstoneHalted()) {
+        if (!this.enabled) {
+            this.status = MachineStatus.OFF;
+            this.progress = 0;
+            active = false;
+        } else if (redstoneHalted()) {
             this.status = MachineStatus.REDSTONE;
             active = false;
         } else if (this.job != null || !this.jobOutput.isEmpty()) {
@@ -315,7 +322,7 @@ public class ChiselingMachineBlockEntity extends BlockEntity implements MenuProv
      * exactly that; otherwise false and nothing changes.
      */
     public boolean offerJob(ItemStack input, Item target, int made, Direction returnTo) {
-        if (this.job != null || !this.jobOutput.isEmpty() || redstoneHalted() || input.isEmpty() || !input.getComponentsPatch().isEmpty()) {
+        if (this.job != null || !this.jobOutput.isEmpty() || !this.enabled || redstoneHalted() || input.isEmpty() || !input.getComponentsPatch().isEmpty()) {
             return false;
         }
         if (!canMakeExactly(input, target, made)) {
@@ -378,7 +385,20 @@ public class ChiselingMachineBlockEntity extends BlockEntity implements MenuProv
     }
 
     public void cycleRedstoneMode() {
-        this.redstoneMode = this.redstoneMode.next();
+        setRedstoneMode(this.redstoneMode.next());
+    }
+
+    public void setRedstoneMode(RedstoneMode mode) {
+        this.redstoneMode = mode;
+        setChanged();
+    }
+
+    public boolean enabled() {
+        return this.enabled;
+    }
+
+    public void setEnabled(boolean enabled) {
+        this.enabled = enabled;
         setChanged();
     }
 
@@ -480,6 +500,7 @@ public class ChiselingMachineBlockEntity extends BlockEntity implements MenuProv
         this.energy.serialize(output.child("energy"));
         this.inventory.serialize(output.child("items"));
         output.putInt("redstone", this.redstoneMode.ordinal());
+        output.putBoolean("enabled", this.enabled);
         this.sides.save(output.child("sides"));
         ValueOutput.ValueOutputList list = output.childrenList("choices");
         for (Map.Entry<String, Item> e : this.choices.entrySet()) {
@@ -507,6 +528,7 @@ public class ChiselingMachineBlockEntity extends BlockEntity implements MenuProv
         this.energy.deserialize(input.childOrEmpty("energy"));
         this.inventory.deserialize(input.childOrEmpty("items"));
         this.redstoneMode = RedstoneMode.byId(input.getIntOr("redstone", 0));
+        this.enabled = input.getBooleanOr("enabled", true);
         this.sides.load(input.childOrEmpty("sides"));
         this.choices.clear();
         for (ValueInput c : input.childrenListOrEmpty("choices")) {

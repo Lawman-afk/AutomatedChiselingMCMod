@@ -183,6 +183,24 @@ public final class ACGameTests {
             });
         });
 
+        test("switched_off_it_holds", 40, h -> {
+            ChiselingMachineBlockEntity m = machine(h, Items.STONE_BRICKS);
+            m.setEnabled(false);
+            m.inventory().setItem(ChiselingMachineBlockEntity.INPUT, new ItemStack(Items.STONE, 64));
+            h.runAfterDelay(ChiselingMachineBlockEntity.TICKS + 3, () -> {
+                h.assertTrue(count(m, Items.STONE_BRICKS) == 0 && m.status() == MachineStatus.OFF, "off: nothing chiseled");
+                h.assertTrue(!m.offerJob(new ItemStack(Items.STONE, 64), Items.STONE_BRICKS, 64, Direction.WEST), "off: no jobs taken");
+                m.choose(STONE, Items.STONE_SLAB);                   // the reason to switch it off: a new choice first
+                m.setEnabled(true);
+                h.runAfterDelay(ChiselingMachineBlockEntity.TICKS + 3, () -> {
+                    h.assertTrue(count(m, Items.STONE_SLAB) == 128, "back on, it made the new choice");
+                    h.succeed();
+                });
+            });
+        });
+
+        // (Rechiseled's own check is in the Lab: Rechiseled loads no recipes in the GameTest server.)
+
         test("a_job_is_made_and_sent_back", 40, h -> {
             ChiselingMachineBlockEntity m = machine(h, null);         // no choice at all: a job doesn't need one
             h.setBlock(AT.west(), Blocks.CHEST);

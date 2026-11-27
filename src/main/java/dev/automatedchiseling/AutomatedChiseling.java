@@ -27,6 +27,7 @@ public class AutomatedChiseling {
         ACRegistry.register(modBus);
         ACNetwork.register(modBus);
         Variants.register(RecipeTypeSource.stonecutter());
+        dev.automatedchiseling.compat.Compat.register();
         // The groups are built once the server's data is loaded (and again on each reload: ACNetwork).
         NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) -> Variants.rebuild(event.getServer()));
     }

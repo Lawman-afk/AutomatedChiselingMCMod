@@ -20,7 +20,9 @@ public enum MachineStatus {
     /** The block has extra data (a name, enchantments): the machine leaves it alone, as the chisel mods do. */
     SPECIAL,
     OUTPUT_FULL,
-    REDSTONE;
+    REDSTONE,
+    /** Switched off in its screen. */
+    OFF;
 
     public String translationKey() {
         return AutomatedChiseling.MODID + ".status." + name().toLowerCase(Locale.ROOT);
@@ -30,7 +32,7 @@ public enum MachineStatus {
     public int lampColor() {
         return switch (this) {
             case RUNNING, JOB -> 0xFF4AFF6A;
-            case IDLE, NO_CHOICE -> 0xFFFFB020;
+            case IDLE, NO_CHOICE, OFF -> 0xFFFFB020;
             default -> 0xFFFF3A2A;
         };
     }
