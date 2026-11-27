@@ -78,6 +78,8 @@ public final class Lab {
     /** With Rechiseled: the machine at work and what it was set to make. */
     private static BlockPos rechiseledWork;
     private static net.minecraft.world.item.Item rechiseledTarget;
+    /** With AE2: its corner is built (Ae2Lab), and the network's job is under way. */
+    private static boolean withAe2;
 
     private Lab() {}
 
@@ -115,6 +117,9 @@ public final class Lab {
             built = true;
             server.execute(() -> build(server.overworld()));
             return;
+        }
+        if (withAe2) {
+            server.execute(() -> Ae2Lab.tick(server.overworld()));   // sends the network's job once it is worked out
         }
         if (++waited < SETTLE) {
             return;
@@ -177,6 +182,10 @@ public final class Lab {
                 }
             }
             check(made == 64, "Rechiseled: 64 andesite became 64 " + rechiseledTarget + " (" + made + ")");
+        }
+        if (withAe2) {
+            long got = Ae2Lab.bricks(level);
+            check(got >= 64, "AE2: the network asked for 64 stone bricks, and its pattern provider's Chiseling Machine made them (" + got + ")");
         }
         boolean ok = checks.stream().allMatch(c -> c.startsWith("PASS"));
         for (String c : checks) {
@@ -259,6 +268,17 @@ public final class Lab {
             sign(level, work.getX(), y, work.getZ() - 2, "Rechiseled:", "andesite chiseled", "into its first", "variant");
         }
 
+        // With AE2: a working ME network, its pattern provider against a machine with no choices of its own.
+        withAe2 = net.neoforged.fml.ModList.get().isLoaded("ae2");
+        BlockPos ae2At = new BlockPos(0, y, 12);
+        if (withAe2) {
+            BlockPos at = Ae2Lab.build(level, ae2At, level.getServer().getPlayerList().getPlayers().getFirst());
+            machine(level, at);
+            // (seen from the north, east is on the left: the first sign the further west)
+            sign(level, ae2At.getX() + 4, y, ae2At.getZ() - 2, "AE2: the terminal", "asks for stone", "bricks or slabs;", "the provider's two");
+            sign(level, ae2At.getX() + 2, y, ae2At.getZ() - 2, "patterns go to the", "machine, which", "makes them and", "sends them back");
+        }
+
         Vec3 front = new Vec3(2.5, y + 2.6, 1.5);
         List<View> list = new ArrayList<>(List.of(
                 new View("machines", front, 0f, 30f, mc -> {}),
@@ -276,6 +296,13 @@ public final class Lab {
                     s.execute(() -> ((ChiselingMachineBlockEntity) s.overworld().getBlockEntity(line)).setEnabled(false));
                     open(mc, line, null);
                 })));
+        if (withAe2) {
+            // Early, so the job has the views after it to be done in.
+            list.add(1, new View("ae2", new Vec3(ae2At.getX() + 2.5, y + 2.6, ae2At.getZ() - 3.5), 0f, 25f, mc -> {
+                MinecraftServer s = mc.getSingleplayerServer();
+                s.execute(() -> Ae2Lab.request(s.overworld()));
+            }));
+        }
         if (withRechiseled) {
             list.add(new View("screen_rechiseled", new Vec3(rechiseled.getX() + 0.5, y + 1.62, rechiseled.getZ() - 2.5), 0f, 25f,
                     mc -> open(mc, rechiseled, null)));

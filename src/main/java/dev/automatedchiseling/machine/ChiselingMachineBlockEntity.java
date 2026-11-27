@@ -10,6 +10,7 @@ import java.util.Set;
 
 import org.jspecify.annotations.Nullable;
 
+import dev.automatedchiseling.ACConfig;
 import dev.automatedchiseling.registry.ACRegistry;
 import dev.automatedchiseling.variant.Group;
 import dev.automatedchiseling.variant.VariantSource;
@@ -54,7 +55,7 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 public class ChiselingMachineBlockEntity extends BlockEntity implements MenuProvider, Clearable {
     public static final int TOOL_SLOTS = 9, INPUT = 9, OUTPUT_A = 10, OUTPUT_B = 11, SLOTS = 12;
     private static final int[] INPUTS = {INPUT}, OUTPUTS = {OUTPUT_A, OUTPUT_B};
-    /** DESIGN.md §7 (the server config's defaults). */
+    /** DESIGN.md §7: the server config's defaults (ACConfig holds the values in use). */
     public static final int ENERGY_CAPACITY = 20_000, ENERGY_INPUT = 1_000, ENERGY_PER_ITEM = 10, TICKS = 10;
     private static final int EJECT_INTERVAL = 8, EJECT_BATCH = 64;
     /** Ticks it stays shown as working after it stops: no block-state churn when work stutters. */
@@ -62,9 +63,9 @@ public class ChiselingMachineBlockEntity extends BlockEntity implements MenuProv
 
     // Menu data slots (shorts on the wire: 32-bit values take two).
     public static final int DATA_ENERGY_LO = 0, DATA_ENERGY_HI = 1, DATA_CAPACITY_LO = 2, DATA_CAPACITY_HI = 3, DATA_REDSTONE = 4,
-            DATA_STATUS = 5, DATA_SIDE_ITEMS = 6, DATA_SIDE_FLAGS = 7, DATA_PROGRESS = 8, DATA_ENABLED = 9, DATA_COUNT = 10;
+            DATA_STATUS = 5, DATA_SIDE_ITEMS = 6, DATA_SIDE_FLAGS = 7, DATA_PROGRESS = 8, DATA_ENABLED = 9, DATA_MAX_PROGRESS = 10, DATA_COUNT = 11;
 
-    private final MachineEnergy energy = new MachineEnergy(ENERGY_CAPACITY, ENERGY_INPUT, 0, this::setChanged);
+    private final MachineEnergy energy = new MachineEnergy(capacity(), ACConfig.get(ACConfig.ENERGY_INPUT, ENERGY_INPUT), 0, this::setChanged);
     private final MachineInventory inventory = new MachineInventory(SLOTS, this::isItemValid, slot -> setChanged(), this::slotLimit);
     private final SideConfig sides = new SideConfig();
     /** What pipes see through a face, by item mode (NONE: nothing). */
@@ -111,6 +112,7 @@ public class ChiselingMachineBlockEntity extends BlockEntity implements MenuProv
                 case DATA_SIDE_FLAGS -> sides.packFlags();
                 case DATA_PROGRESS -> progress;
                 case DATA_ENABLED -> enabled ? 1 : 0;
+                case DATA_MAX_PROGRESS -> ticks();
                 default -> 0;
             };
         }
@@ -273,7 +275,24 @@ public class ChiselingMachineBlockEntity extends BlockEntity implements MenuProv
         }
     }
 
+    // --- the server config's numbers (ACConfig) ------------------------------------------------------------------------
+    private static int capacity() {
+        return ACConfig.get(ACConfig.ENERGY_CAPACITY, ENERGY_CAPACITY);
+    }
+
+    private static int perItem() {
+        return ACConfig.get(ACConfig.ENERGY_PER_ITEM, ENERGY_PER_ITEM);
+    }
+
+    /** Ticks an operation takes, as the config sets it. */
+    public static int ticks() {
+        return Math.max(1, ACConfig.get(ACConfig.TICKS_PER_OPERATION, TICKS));
+    }
+
     public void serverTick(ServerLevel level) {
+        if (this.energy.capacity() != capacity()) {
+            this.energy.setCapacity(capacity());          // (the config changed: the buffer follows)
+        }
         boolean active;
         if (!this.enabled) {
             this.status = MachineStatus.OFF;
@@ -310,13 +329,13 @@ public class ChiselingMachineBlockEntity extends BlockEntity implements MenuProv
             this.progress = 0;
             return false;
         }
-        int cost = ENERGY_PER_ITEM * plan.conversion().used();
+        int cost = perItem() * plan.conversion().used();
         if (this.energy.stored() < cost) {
             this.status = MachineStatus.NO_POWER;
             return false;
         }
         this.status = MachineStatus.RUNNING;
-        if (++this.progress < TICKS) {
+        if (++this.progress < ticks()) {
             return true;
         }
         this.progress = 0;
@@ -339,7 +358,7 @@ public class ChiselingMachineBlockEntity extends BlockEntity implements MenuProv
         if (!canMakeExactly(input, target, made)) {
             return false;
         }
-        if (this.energy.stored() < ENERGY_PER_ITEM * input.getCount()) {
+        if (this.energy.stored() < perItem() * input.getCount()) {
             return false;
         }
         this.job = new Job(input.copy(), target, made);
@@ -366,7 +385,7 @@ public class ChiselingMachineBlockEntity extends BlockEntity implements MenuProv
     private boolean tickJob(ServerLevel level) {
         this.status = MachineStatus.JOB;
         if (this.job != null) {
-            this.energy.consume(Math.min(this.energy.stored(), ENERGY_PER_ITEM * this.job.input().getCount()));
+            this.energy.consume(Math.min(this.energy.stored(), perItem() * this.job.input().getCount()));
             this.jobOutput = new ItemStack(this.job.target(), this.job.made());
             this.job = null;
             setChanged();

@@ -121,7 +121,8 @@ dependencies {
     compileOnly "maven.modrinth:rechiseled:${rechiseled_version}"
     compileOnly "maven.modrinth:chisel-reborn:${chisel_reborn_version}"
     compileOnly "curse.maven:chisel-3-${chisel3_file}"
-    compileOnly "org.appliedenergistics:appliedenergistics2:${ae2_version}:api"
+    // (the whole jar, not its api jar: the Lab builds a network with some of its own classes; the mod itself uses only its api)
+    compileOnly "org.appliedenergistics:appliedenergistics2:${ae2_version}"
     if (providers.gradleProperty('withAE2').isPresent()) {
         localRuntime "org.appliedenergistics:appliedenergistics2:${ae2_version}"
         localRuntime "org.appliedenergistics:guideme:${guideme_version}"

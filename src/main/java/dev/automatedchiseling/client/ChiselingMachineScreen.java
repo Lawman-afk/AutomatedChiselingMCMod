@@ -186,7 +186,7 @@ public class ChiselingMachineScreen extends AbstractContainerScreen<ChiselingMac
             g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + ENERGY_X + 1, y + ENERGY_Y + 1 + inner - fill, ENERGY_FILL_U, ENERGY_FILL_V + inner - fill,
                     ENERGY_W - 2, fill, 256, 256);
         }
-        int aw = this.menu.progress() * ARROW_W / ChiselingMachineBlockEntity.TICKS;
+        int aw = this.menu.progress() * ARROW_W / this.menu.maxProgress();
         if (aw > 0) {
             g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + ARROW_X, y + ARROW_Y, ARROW_FILL_U, ARROW_FILL_V, aw, ARROW_H, 256, 256);
         }

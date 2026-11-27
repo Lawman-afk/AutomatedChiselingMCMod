@@ -124,13 +124,13 @@ Copied from Ground Burst's single-block machine (its `MachineScreen`, `MachineLa
 - Refined Storage 2's autocrafter has no such path (it hands over items only); the per-group choices cover a
   one-machine-many-blocks setup there. Integrated Crafting has an override hook: a later add-on.
 
-## 7. Numbers (server config, `automatedchiseling-server.toml`)
+## 7. Numbers (the synced server config, `config/automatedchiseling-synced.toml`)
 
 | Setting | Default |
 |---|---|
 | Energy buffer | 20,000 FE |
 | Energy input per tick | 1,000 FE |
-| Energy per item converted | 10 FE (640 FE a full stack) |
+| Energy per item converted | 10 FE (640 FE a full stack); 0: no power needed at all |
 | Ticks per operation | 10 (a full stack in half a second) |
 
 ## 8. Crafting the machine
@@ -178,4 +178,5 @@ style with the diagonal stripe (the user's signature).
 | 2026-11-27 | The power button's middle on the grid frame's right edge (the user: "I meant right side"). For the icons the user asked for "a large list of options ... shown in their power slot" (tools/icon_options.py draws them where they sit): the config tab takes the gear ("Gear option is good"); the switch's first 13 options were all turned down, a second batch in white (on) and grey (off) is out for the pick. |
 | 2026-11-27 | The switch: the white power sign with vanilla's text shadow, grey when off (the user's pick from the second batch, then "the vertical dash ... a little too long", "a slightly less strong white", "move the icon 1 pixel up": a 6 px bar, vanilla's button-text white #E0E0E0, a pixel higher); the chosen tile without its inner shadow. |
 | 2026-11-27 | On 26.3 (the user: "Please continue with the mod now"): Chisel Reborn (65 groups, from its code; members kept to blocks) and Chisel 3 (359 families from its API and datapack registry; any item with its chisel ability is a tool; it needs its CTM Lib to run) support; the woodcutters as RecipeTypeSource entries (Nemo's on 26.3: a woodcutter block per wood, recipes with an input count, so a conversion takes whole lots: 16 oak logs make 64 planks); AE2: the machine is an ICraftingMachine through a compat adapter kept on the block entity as an Object, acceptsPlans always true, a job refused by pushPattern returning false; checked by a GameTest that pushes two patterns of one block (stone into bricks, stone into slabs) to one machine. Sawmill, Corail Woodcutter and Woodworks are entries too, checked on the versions they exist on. |
+| 2026-11-27 | The Lab's AE2 corner (Ae2Lab, devworld): a creative energy cell, a controller with a 1k crafting CPU on it, a cable with a crafting terminal and a storage bus onto a chest of stone, a pattern provider with two processing patterns, a Chiseling Machine against it with no choices of its own. The Lab asks the network for 64 stone bricks (AE2's planner works only for a requester with a node on the network: the controller's) and checks they come back into storage: they do. The server config: energy buffer, input, energy per block (0: no power needed, for packs without power), ticks per operation; the screen's arrow follows the server's ticks through the menu. |
 

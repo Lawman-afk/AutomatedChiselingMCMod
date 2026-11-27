@@ -83,6 +83,11 @@ public class ChiselingMachineMenu extends AbstractContainerMenu {
         return this.data.get(ChiselingMachineBlockEntity.DATA_ENABLED) != 0;
     }
 
+    /** Ticks an operation takes (the server's config, synced). */
+    public int maxProgress() {
+        return Math.max(1, this.data.get(ChiselingMachineBlockEntity.DATA_MAX_PROGRESS));
+    }
+
     public int progress() {
         return this.data.get(ChiselingMachineBlockEntity.DATA_PROGRESS);
     }
