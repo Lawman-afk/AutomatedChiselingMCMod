@@ -200,6 +200,15 @@ public final class ACGameTests {
         });
 
         // (Rechiseled's own check is in the Lab: Rechiseled loads no recipes in the GameTest server.)
+        if (net.neoforged.fml.ModList.get().isLoaded("chisel")) {
+            ModTests.chiselReborn();
+            if (Variants.source("chisel3") != null) {
+                ModTests.chisel3();
+            }
+        }
+        if (net.neoforged.fml.ModList.get().isLoaded("nemos_woodcutter")) {
+            ModTests.nemos();
+        }
 
         test("a_job_is_made_and_sent_back", 40, h -> {
             ChiselingMachineBlockEntity m = machine(h, null);         // no choice at all: a job doesn't need one

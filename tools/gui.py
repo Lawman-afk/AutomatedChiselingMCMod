@@ -333,8 +333,8 @@ def window() -> None:
             t.px(x0 + x, POWER_ICON[1] + y, hexc(colour))
     for ax, ay in arrow_mask(ARROW[2], ARROW[3]):
         t.px(ARROW_FILL[0] + ax, ARROW_FILL[1] + ay, WHITE)
-    # The grid's tiles, the inventory's size: a raised grey square, lighter under the mouse, the chosen one pressed in with a
-    # green edge.
+    # The grid's tiles, the inventory's size: a raised grey square, lighter under the mouse, the chosen one darker with a
+    # green edge (no inner shadow: the user's word).
     x0, y0 = TILES
     raised(t, x0, y0, 18, 18, hexc("#a8a8a8"), hexc("#dcdcdc"), SHADE)
     raised(t, x0 + 20, y0, 18, 18, hexc("#c4c4c4"), WHITE, SHADE)
@@ -342,8 +342,6 @@ def window() -> None:
     for e in range(18):
         for p in ((e, 0), (e, 17), (0, e), (17, e)):
             t.px(x0 + 40 + p[0], y0 + p[1], hexc("#3caa3c"))
-    t.hline(x0 + 41, y0 + 1, 16, SLOT_DARK)
-    t.vline(x0 + 41, y0 + 1, 16, SLOT_DARK)
     for x, y in chisel():
         t.px(GHOST[0] + x, GHOST[1] + y, hexc("#555555", 0x78))
     for x, y in tick():                                      # (a drop shadow, then the tick)

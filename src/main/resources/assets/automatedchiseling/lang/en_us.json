@@ -37,7 +37,7 @@
   "automatedchiseling.screen.energy": "%s / %s FE",
   "automatedchiseling.screen.hint_choose": "Click to choose",
   "automatedchiseling.screen.hint_chosen": "Chosen: click or right-click to clear",
-  "automatedchiseling.screen.no_tool": "Put a chisel, a chisel workbench or a stonecutter in the tool row.",
+  "automatedchiseling.screen.no_tool": "Put a chisel, a chisel workbench, a stonecutter or a woodcutter in the tool row.",
   "automatedchiseling.screen.no_group_for_input": "No tool in the row works on this block.",
   "automatedchiseling.screen.no_match": "Nothing matches the search.",
   "automatedchiseling.screen.source.stonecutter": "Stonecutter",
@@ -47,5 +47,12 @@
   "automatedchiseling.screen.power_off": "Off",
   "automatedchiseling.screen.power_hint": "Click to switch it on or off. Off, it holds what comes in, so you can change a choice first.",
   "automatedchiseling.screen.put_block_in": "Put a block in the input to choose what it becomes.",
-  "automatedchiseling.sides.redstone": "Redstone"
+  "automatedchiseling.sides.redstone": "Redstone",
+  "automatedchiseling.screen.source.chisel_reborn": "Chisel Reborn",
+  "automatedchiseling.screen.source.chisel3": "Chisel 3",
+  "automatedchiseling.screen.source.chisel_modern": "Chisel Modern",
+  "automatedchiseling.screen.source.nemos_woodcutter": "Nemo's Woodcutter",
+  "automatedchiseling.screen.source.sawmill": "Sawmill",
+  "automatedchiseling.screen.source.corail_woodcutter": "Corail Woodcutter",
+  "automatedchiseling.screen.source.woodworks": "Woodworks Sawmill"
 }

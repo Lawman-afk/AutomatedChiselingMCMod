@@ -1,11 +1,13 @@
 package dev.automatedchiseling.variant;
 
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 import dev.automatedchiseling.AutomatedChiseling;
 import net.minecraft.core.Holder;
@@ -21,28 +23,53 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 
 /**
- * A workstation whose recipes take one item and give one stack, one way: the stonecutter, and the woodcutters and
+ * A workstation whose recipes take one kind of item and give one stack, one way: the stonecutter, and the woodcutters and
  * sawmills of other mods (DESIGN.md §2). Each input item is a group of its own: the input, then everything its recipes
- * make, with their counts. The tool is the workstation's own block, found by id, so a workstation of a mod that isn't
- * installed simply has no tool and no recipes: no class of that mod is ever touched.
+ * make. A recipe may want more than one of its input ("inputCount", as Nemo's Woodcutter's and Sawmill's do); a
+ * conversion then takes whole lots of it. The tools are the workstation's own blocks, found by id, so a workstation of a
+ * mod that isn't installed has no tool and no recipes: no class of that mod is ever touched.
  */
 public final class RecipeTypeSource implements VariantSource {
     private final String id;
     private final Identifier recipeType;
-    private final Set<Identifier> tools;
-    /** Made per input item, by group key and result. */
-    private final Map<String, Map<Item, Integer>> counts = new HashMap<>();
+    private final Predicate<Identifier> tools;
+    /** Per group key and result: how many of the input one craft takes, and how many it makes. */
+    private final Map<String, Map<Item, int[]>> ratios = new HashMap<>();
+    private final Map<Class<?>, Method> inputCounts = new HashMap<>();
 
-    public RecipeTypeSource(String id, Identifier recipeType, Set<Identifier> tools) {
+    public RecipeTypeSource(String id, Identifier recipeType, Predicate<Identifier> tools) {
         this.id = id;
         this.recipeType = recipeType;
-        this.tools = Set.copyOf(tools);
+        this.tools = tools;
+    }
+
+    /** Tools by exact id. */
+    public static Predicate<Identifier> ids(Identifier... ids) {
+        Set<Identifier> set = Set.of(ids);
+        return set::contains;
+    }
+
+    /** Tools by namespace and the end of the path (a workstation with a block per wood: "oak_woodcutter", ...). */
+    public static Predicate<Identifier> family(String namespace, String suffix) {
+        return id -> id.getNamespace().equals(namespace) && id.getPath().endsWith(suffix);
+    }
+
+    private static Identifier id(String namespace, String path) {
+        return Identifier.fromNamespaceAndPath(namespace, path);
     }
 
     /** The vanilla stonecutter: its own recipes and every mod's stonecutting recipes. */
     public static RecipeTypeSource stonecutter() {
-        return new RecipeTypeSource("stonecutter", Identifier.withDefaultNamespace("stonecutting"),
-                Set.of(BuiltInRegistries.ITEM.getKey(Items.STONECUTTER)));
+        return new RecipeTypeSource("stonecutter", Identifier.withDefaultNamespace("stonecutting"), ids(BuiltInRegistries.ITEM.getKey(Items.STONECUTTER)));
+    }
+
+    /** The woodcutter workstations (DESIGN.md §2, "Woodcutter workstations are covered too"). */
+    public static List<RecipeTypeSource> woodcutters() {
+        return List.of(
+                new RecipeTypeSource("nemos_woodcutter", id("nemos_woodcutter", "woodcutting"), family("nemos_woodcutter", "_woodcutter")),
+                new RecipeTypeSource("sawmill", id("sawmill", "woodcutting"), ids(id("sawmill", "sawmill"))),
+                new RecipeTypeSource("corail_woodcutter", id("corail_woodcutter", "woodcutting"), family("corail_woodcutter", "woodcutter")),
+                new RecipeTypeSource("woodworks", id("woodworks", "sawing"), family("woodworks", "sawmill")));
     }
 
     @Override
@@ -52,47 +79,74 @@ public final class RecipeTypeSource implements VariantSource {
 
     @Override
     public boolean isTool(ItemStack stack) {
-        return !stack.isEmpty() && this.tools.contains(BuiltInRegistries.ITEM.getKey(stack.getItem()));
+        return !stack.isEmpty() && this.tools.test(BuiltInRegistries.ITEM.getKey(stack.getItem()));
     }
 
     @Override
     public List<Group> build(MinecraftServer server) {
-        this.counts.clear();
-        Map<Item, LinkedHashMap<Item, Integer>> byInput = new LinkedHashMap<>();
+        this.ratios.clear();
+        Map<Item, LinkedHashMap<Item, int[]>> byInput = new LinkedHashMap<>();
         for (RecipeHolder<?> holder : server.getRecipeManager().getRecipes()) {
             Recipe<?> recipe = holder.value();
-            Identifier type = BuiltInRegistries.RECIPE_TYPE.getKey(recipe.getType());
-            if (!this.recipeType.equals(type)) {
+            if (!this.recipeType.equals(BuiltInRegistries.RECIPE_TYPE.getKey(recipe.getType()))) {
                 continue;
             }
             List<Ingredient> ingredients = recipe.placementInfo().ingredients();
             if (ingredients.size() != 1) {
                 continue;
             }
+            int in = inputCount(recipe);
             ingredients.getFirst().items().map(Holder::value).forEach(input -> {
                 ItemStack made = result(recipe, input);
                 if (!made.isEmpty() && made.getItem() != input && made.getComponentsPatch().isEmpty()) {
-                    byInput.computeIfAbsent(input, k -> new LinkedHashMap<>()).merge(made.getItem(), made.getCount(), Math::max);
+                    // The best rate if two recipes make the same thing.
+                    byInput.computeIfAbsent(input, k -> new LinkedHashMap<>()).merge(made.getItem(), new int[] {in, made.getCount()},
+                            (a, b) -> (long) b[1] * a[0] > (long) a[1] * b[0] ? b : a);
                 }
             });
         }
         List<Group> groups = new ArrayList<>();
-        for (Map.Entry<Item, LinkedHashMap<Item, Integer>> e : byInput.entrySet()) {
+        for (Map.Entry<Item, LinkedHashMap<Item, int[]>> e : byInput.entrySet()) {
             String key = this.id + ":" + BuiltInRegistries.ITEM.getKey(e.getKey());
             List<Item> members = new ArrayList<>();
             members.add(e.getKey());
             members.addAll(e.getValue().keySet());
-            this.counts.put(key, e.getValue());
+            this.ratios.put(key, e.getValue());
             groups.add(new Group(key, this.id, members, true));
         }
         return groups;
     }
 
-    /** What a recipe makes from one {@code input}; empty if it can't say (a recipe that wants another kind of input). */
+    /** How many of its input a recipe takes: its own "inputCount" if it has one, else one. */
+    private int inputCount(Recipe<?> recipe) {
+        Method m = this.inputCounts.computeIfAbsent(recipe.getClass(), c -> {
+            for (String name : new String[] {"inputCount", "getInputCount"}) {
+                try {
+                    Method found = c.getMethod(name);
+                    if (found.getReturnType() == int.class) {
+                        return found;
+                    }
+                } catch (NoSuchMethodException ignored) {
+                    // try the next name
+                }
+            }
+            return null;
+        });
+        if (m == null) {
+            return 1;
+        }
+        try {
+            return Math.max(1, (int) m.invoke(recipe));
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return 1;
+        }
+    }
+
+    /** What a recipe makes from {@code input}; empty if it can't say (a recipe that wants another kind of input). */
     @SuppressWarnings("unchecked")
     private static ItemStack result(Recipe<?> recipe, Item input) {
         try {
-            return ((Recipe<SingleRecipeInput>) recipe).assemble(new SingleRecipeInput(new ItemStack(input)));
+            return ((Recipe<SingleRecipeInput>) recipe).assemble(new SingleRecipeInput(new ItemStack(input, 64)));
         } catch (RuntimeException e) {
             AutomatedChiseling.LOGGER.debug("Recipe {} can't be read as one item in, one stack out", recipe, e);
             return ItemStack.EMPTY;
@@ -101,7 +155,8 @@ public final class RecipeTypeSource implements VariantSource {
 
     @Override
     public Conversion convert(Group group, Item from, Item to, int count) {
-        int each = this.counts.getOrDefault(group.key(), Map.of()).getOrDefault(to, 1);
-        return new Conversion(count, count * each);
+        int[] r = this.ratios.getOrDefault(group.key(), Map.of()).getOrDefault(to, new int[] {1, 1});
+        int lots = count / r[0];
+        return new Conversion(lots * r[0], lots * r[1]);
     }
 }

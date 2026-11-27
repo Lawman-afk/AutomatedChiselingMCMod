@@ -25,6 +25,17 @@ repositories {
             includeGroup 'maven.modrinth'
         }
     }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'CurseMaven'
+                url = 'https://cursemaven.com'
+            }
+        }
+        filter {
+            includeGroup 'curse.maven'
+        }
+    }
 }
 
 base {
@@ -107,6 +118,20 @@ dependencies {
     // The chisel mods and AE2 the machine works with (all optional): compiled against, never required; -PwithX runs
     // them in the dev runs (DESIGN.md §2, §6).
     compileOnly "maven.modrinth:rechiseled:${rechiseled_version}"
+    compileOnly "maven.modrinth:chisel-reborn:${chisel_reborn_version}"
+    compileOnly "curse.maven:chisel-3-${chisel3_file}"
+    // The three "chisel" mods share a mod id, so a dev run takes one of them at a time.
+    if (providers.gradleProperty('withChiselReborn').isPresent()) {
+        localRuntime "maven.modrinth:chisel-reborn:${chisel_reborn_version}"
+        localRuntime "maven.modrinth:cryonicconfig:${cryonic_config_version}"
+    }
+    if (providers.gradleProperty('withChisel3').isPresent()) {
+        localRuntime "curse.maven:chisel-3-${chisel3_file}"
+        localRuntime "curse.maven:ctm-lib-${ctm_lib_file}"
+    }
+    if (providers.gradleProperty('withNemos').isPresent()) {
+        localRuntime "maven.modrinth:nemos-woodcutter:${nemos_woodcutter_version}"
+    }
     if (providers.gradleProperty('withRechiseled').isPresent()) {
         localRuntime "maven.modrinth:rechiseled:${rechiseled_version}"
         localRuntime "maven.modrinth:supermartijn642s-core-lib:${supermartijn_core_version}"

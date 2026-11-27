@@ -15,6 +15,9 @@ public final class Compat {
 
     public static void register() {
         add("rechiseled", "com.supermartijn642.rechiseled.api.chiseling.ChiselingRecipeManager", "rechiseled.RechiseledSource");
+        // The three "chisel" mods: told apart by their own classes.
+        add("chisel", "com.periut.chisel.block.ChiselGroupLookup", "chiselreborn.ChiselRebornSource");
+        add("chisel", "io.github.chiselteam.chisel.api.ChiselAPI", "chisel3.Chisel3Source");
     }
 
     /** Registers {@code source} (in this package) if mod {@code modId} is loaded and has {@code marker}, its own class. */
@@ -24,6 +27,10 @@ public final class Compat {
         }
         try {
             Class.forName(marker, false, Compat.class.getClassLoader());
+        } catch (ClassNotFoundException e) {
+            return;                                     // another mod of that id (three chisel mods share "chisel")
+        }
+        try {
             Variants.register((VariantSource) Class.forName(Compat.class.getPackageName() + "." + source).getConstructor().newInstance());
             AutomatedChiseling.LOGGER.info("Chisel support on: {}", modId);
         } catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
